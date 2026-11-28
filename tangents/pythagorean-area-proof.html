@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Pythagorean Theorem: An Area Proof · Tangents</title>
+<meta name="description" content="A proof of the Pythagorean theorem by computing the area of one square two ways: four right triangles around a tilted square of side c.">
+<script>
+MathJax = { tex: { inlineMath: [['$','$'], ['\\(','\\)']], macros: { arccot: '\\operatorname{arccot}', artanh: '\\operatorname{artanh}', Ai: '\\operatorname{Ai}', Bi: '\\operatorname{Bi}', Re: '\\operatorname{Re}' } } };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+<style>
+  :root { --ink:#1d2433; --muted:#5b6475; --line:#e3e6ec; --bg:#fafbfc; --accent:#006648; --card:#fff; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family: Georgia, "Times New Roman", serif; color:var(--ink); background:var(--bg); line-height:1.6; }
+  header { background:#006648; color:#fff; padding:2.6rem 1.25rem 2.2rem; }
+  .wrap { max-width:760px; margin:0 auto; }
+  .kicker { font-family:system-ui,sans-serif; letter-spacing:.08em; text-transform:uppercase; font-size:.85rem; opacity:.85; margin:0; }
+  .kicker a { color:#fff; text-decoration:none; }
+  header h1 { font-size:2.1rem; margin:.3rem 0 .2rem; font-weight:normal; }
+  header .sub { font-size:1.2rem; margin:0 0 .6rem; opacity:.92; }
+  header p { margin:.2rem 0; opacity:.9; }
+  .btns { margin-top:1.3rem; display:flex; gap:.75rem; flex-wrap:wrap; }
+  .btn { font-family:system-ui,sans-serif; display:inline-block; padding:.6rem 1.05rem; border-radius:6px; text-decoration:none; font-weight:600; font-size:.95rem; }
+  .btn.primary { background:#fff; color:#006648; }
+  .btn.ghost { border:1px solid rgba(255,255,255,.6); color:#fff; }
+  main { padding:2rem 1.25rem 3rem; font-size:1.07rem; }
+  h2 { font-weight:normal; font-size:1.45rem; margin:2.2rem 0 .6rem; border-bottom:1px solid var(--line); padding-bottom:.3rem; }
+  h3 { font-weight:normal; font-style:italic; font-size:1.15rem; margin:1.6rem 0 .4rem; }
+  .abstract { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:1rem 1.25rem; font-size:.98rem; }
+  .abstract .label { font-family:system-ui,sans-serif; font-size:.8rem; text-transform:uppercase; letter-spacing:.07em; color:var(--muted); display:block; margin-bottom:.3rem; font-weight:600; }
+  .env { background:var(--card); border:1px solid var(--line); border-left:4px solid var(--accent); border-radius:8px; padding:.9rem 1.2rem; margin:1.2rem 0; }
+  .env.plain { border-left-color:#c3c8d1; }
+  .env .label { font-family:system-ui,sans-serif; font-weight:700; font-size:.95rem; color:var(--accent); }
+  .env.plain .label { color:var(--muted); }
+  .proof { margin:.6rem 0 1.4rem 0; }
+  .proof > .label, .rem > .label { font-style:italic; }
+  .qed { float:right; }
+  .tablewrap { overflow-x:auto; }
+  table { border-collapse:collapse; margin:1.2rem auto .4rem; font-size:.98rem; background:var(--card); }
+  th, td { padding:.45rem .9rem; text-align:left; white-space:nowrap; }
+  thead th { border-top:1px solid var(--ink); border-bottom:1px solid var(--ink); font-weight:normal; }
+  tbody tr:last-child td { border-bottom:1px solid var(--ink); }
+  .caption { text-align:center; color:var(--muted); font-size:.92rem; margin-bottom:1.2rem; }
+  .refs { font-size:.95rem; padding-left:1.8rem; }
+  .refs li { margin-bottom:.45rem; overflow-wrap:anywhere; }
+  a { color:var(--accent); }
+  footer { text-align:center; color:var(--muted); font-size:.85rem; padding:0 1rem 2.5rem; font-family:system-ui,sans-serif; }
+  mjx-container[display="true"] { overflow-x:auto; overflow-y:hidden; }
+  .fig { display:block; width:100%; max-width:420px; height:auto; margin:1.5rem auto; }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <p class="kicker"><a href="https://rpennell-math.github.io/">&larr; Home</a> · <a href="./">Tangents</a></p>
+    <h1>The Pythagorean Theorem: An Area Proof</h1>
+    <p>Ryan Pennell · Ivy Tech Community College, Bloomington, Indiana · November 2026</p>
+    <div class="btns">
+      <a class="btn primary" href="pythagorean-area-proof.pdf">PDF version</a>
+      <a class="btn ghost" href="pythagorean-area-proof.tex" download>LaTeX source</a>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+
+<div class="env"><span class="label">Theorem (Pythagoras).</span>
+If a right triangle has legs of length $a$ and $b$ and hypotenuse of length $c$, then
+\[
+a^2 + b^2 = c^2.
+\]
+</div>
+
+<svg class="fig" viewBox="0 0 416 416" role="img" aria-labelledby="figtitle figdesc" xmlns="http://www.w3.org/2000/svg" font-family="Georgia, 'Times New Roman', serif" font-style="italic" fill="#1d2433"><title id="figtitle">Four right triangles inside a square of side a + b</title><desc id="figdesc">A large square with side length a + b. Each side is split into a piece of length a and a piece of length b. A right triangle with legs a and b sits in each corner, each with area ab over 2, and the four hypotenuses, each of length c, outline a tilted square of area c squared in the middle.</desc><rect x="40" y="40" width="336" height="336" fill="#e7eefb"/><polygon points="40.0,40.0 184.0,40.0 40.0,232.0" fill="#e4e6ea" stroke="#1d2433" stroke-width="1.5"/><polygon points="376.0,40.0 376.0,184.0 184.0,40.0" fill="#e4e6ea" stroke="#1d2433" stroke-width="1.5"/><polygon points="376.0,376.0 232.0,376.0 376.0,184.0" fill="#e4e6ea" stroke="#1d2433" stroke-width="1.5"/><polygon points="40.0,376.0 40.0,232.0 232.0,376.0" fill="#e4e6ea" stroke="#1d2433" stroke-width="1.5"/><rect x="40" y="40" width="336" height="336" fill="none" stroke="#1d2433" stroke-width="2.5"/><text x="112.0" y="24.0" font-size="20" text-anchor="middle" dominant-baseline="central">a</text><text x="280.0" y="24.0" font-size="20" text-anchor="middle" dominant-baseline="central">b</text><text x="392.0" y="112.0" font-size="20" text-anchor="middle" dominant-baseline="central">a</text><text x="392.0" y="280.0" font-size="20" text-anchor="middle" dominant-baseline="central">b</text><text x="304.0" y="392.0" font-size="20" text-anchor="middle" dominant-baseline="central">a</text><text x="136.0" y="392.0" font-size="20" text-anchor="middle" dominant-baseline="central">b</text><text x="24.0" y="304.0" font-size="20" text-anchor="middle" dominant-baseline="central">a</text><text x="24.0" y="136.0" font-size="20" text-anchor="middle" dominant-baseline="central">b</text><text x="263.2" y="128.8" font-size="20" text-anchor="middle" dominant-baseline="central">c</text><text x="287.2" y="263.2" font-size="20" text-anchor="middle" dominant-baseline="central">c</text><text x="152.8" y="287.2" font-size="20" text-anchor="middle" dominant-baseline="central">c</text><text x="128.8" y="152.8" font-size="20" text-anchor="middle" dominant-baseline="central">c</text><text x="208.0" y="208.0" font-size="30" text-anchor="middle" dominant-baseline="central">c<tspan baseline-shift="super" font-size="18" font-style="normal">2</tspan></text><text x="83.2" y="88.60000000000001" font-size="15" text-anchor="middle" dominant-baseline="central">ab</text><line x1="72.2" y1="97.60000000000001" x2="94.2" y2="97.60000000000001" stroke="#1d2433" stroke-width="1"/><text x="83.2" y="107.60000000000001" font-size="15" text-anchor="middle" dominant-baseline="central" font-style="normal">2</text><text x="318.4" y="74.20000000000002" font-size="15" text-anchor="middle" dominant-baseline="central">ab</text><line x1="307.4" y1="83.20000000000002" x2="329.4" y2="83.20000000000002" stroke="#1d2433" stroke-width="1"/><text x="318.4" y="93.20000000000002" font-size="15" text-anchor="middle" dominant-baseline="central" font-style="normal">2</text><text x="332.79999999999995" y="309.4" font-size="15" text-anchor="middle" dominant-baseline="central">ab</text><line x1="321.79999999999995" y1="318.4" x2="343.79999999999995" y2="318.4" stroke="#1d2433" stroke-width="1"/><text x="332.79999999999995" y="328.4" font-size="15" text-anchor="middle" dominant-baseline="central" font-style="normal">2</text><text x="97.6" y="323.79999999999995" font-size="15" text-anchor="middle" dominant-baseline="central">ab</text><line x1="86.6" y1="332.79999999999995" x2="108.6" y2="332.79999999999995" stroke="#1d2433" stroke-width="1"/><text x="97.6" y="342.79999999999995" font-size="15" text-anchor="middle" dominant-baseline="central" font-style="normal">2</text></svg>
+
+<div class="proof"><span class="label">Proof.</span>
+Arrange four copies of the right triangle inside a square of side length $a+b$, as shown, so that each side of the large square is made of one leg of length $a$ and one leg of length $b$.
+
+<p>First, we check that the region left uncovered in the middle is a square of side $c$. Each of its four sides is the hypotenuse of one of the triangles, so all four sides have length $c$. At each point where it touches the outer square, the two acute angles of the triangles that meet there are the two acute angles of the original triangle, so they sum to $90^\circ$. Since these angles lie along a straight edge of the outer square, the angle of the inner quadrilateral at that point is
+\[
+180^\circ - 90^\circ = 90^\circ.
+\]
+So the inner quadrilateral has four equal sides and four right angles, which makes it a square of area $c^2$.</p>
+
+<p>Now we compute the area of the large square in two ways.</p>
+
+<p>On one hand, it is a square with side length $a+b$, so its area is
+\[
+(a+b)^2 = a^2 + 2ab + b^2.
+\]</p>
+
+<p>On the other hand, it is made up of four right triangles, each of area $\tfrac{1}{2}ab$, together with the inner square of area $c^2$. So its area is also
+\[
+4\cdot\frac{ab}{2} + c^2 = 2ab + c^2.
+\]</p>
+
+<p>Both expressions give the area of the same region, so
+\[
+a^2 + 2ab + b^2 = 2ab + c^2.
+\]
+Subtracting $2ab$ from both sides gives
+\[
+a^2 + b^2 = c^2. \qquad\square
+\]</p>
+</div>
+
+</main>
+<footer><a href="./">More from Tangents</a> · Ryan Pennell, Ivy Tech Bloomington</footer>
+</body>
+</html>

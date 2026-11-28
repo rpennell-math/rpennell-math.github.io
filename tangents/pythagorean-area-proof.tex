@@ -1,0 +1,94 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{tikz}
+
+\newtheorem*{theorem}{Theorem}
+
+\begin{document}
+
+\begin{center}
+{\Large The Pythagorean Theorem: An Area Proof}
+\end{center}
+
+\begin{theorem}[Pythagoras]
+If a right triangle has legs of length $a$ and $b$ and hypotenuse of length $c$, then
+\[
+a^2 + b^2 = c^2.
+\]
+\end{theorem}
+
+\begin{center}
+\begin{tikzpicture}[scale=0.8]
+  \def\a{3}
+  \def\b{4}
+  \pgfmathsetmacro{\s}{\a+\b}
+
+  % Big square (tilted square shows through)
+  \fill[blue!8] (0,0) rectangle (\s,\s);
+
+  % Four congruent right triangles
+  \filldraw[fill=gray!20, draw=black] (0,\s) -- (\a,\s) -- (0,\a) -- cycle;
+  \filldraw[fill=gray!20, draw=black] (\s,\s) -- (\s,\b) -- (\a,\s) -- cycle;
+  \filldraw[fill=gray!20, draw=black] (\s,0) -- (\b,0) -- (\s,\b) -- cycle;
+  \filldraw[fill=gray!20, draw=black] (0,0) -- (0,\a) -- (\b,0) -- cycle;
+
+  \draw[thick] (0,0) rectangle (\s,\s);
+
+  % Side labels on the big square
+  \node[above] at ({\a/2},\s) {$a$};
+  \node[above] at ({\a+\b/2},\s) {$b$};
+  \node[right] at (\s,{\b+\a/2}) {$a$};
+  \node[right] at (\s,{\b/2}) {$b$};
+  \node[below] at ({\b+\a/2},0) {$a$};
+  \node[below] at ({\b/2},0) {$b$};
+  \node[left]  at (0,{\a/2}) {$a$};
+  \node[left]  at (0,{\a+\b/2}) {$b$};
+
+  % Hypotenuse labels
+  \node at ({(\a+\s)/2-0.35},{(\s+\b)/2-0.35}) {$c$};
+  \node at ({(\s+\b)/2-0.35},{\b/2+0.35}) {$c$};
+  \node at ({\b/2+0.35},{\a/2+0.35}) {$c$};
+  \node at ({\a/2+0.35},{(\a+\s)/2-0.35}) {$c$};
+
+  % Area labels
+  \node at ({\s/2},{\s/2}) {\Large $c^2$};
+  \node[font=\small] at (0.9,{\s-1.2}) {$\tfrac{ab}{2}$};
+  \node[font=\small] at ({\s-1.2},{\s-0.9}) {$\tfrac{ab}{2}$};
+  \node[font=\small] at ({\s-0.9},1.2) {$\tfrac{ab}{2}$};
+  \node[font=\small] at (1.2,0.9) {$\tfrac{ab}{2}$};
+\end{tikzpicture}
+\end{center}
+
+\begin{proof}
+Arrange four copies of the right triangle inside a square of side length $a+b$, as shown, so that each side of the large square is made of one leg of length $a$ and one leg of length $b$.
+
+First, we check that the region left uncovered in the middle is a square of side $c$. Each of its four sides is the hypotenuse of one of the triangles, so all four sides have length $c$. At each point where it touches the outer square, the two acute angles of the triangles that meet there are the two acute angles of the original triangle, so they sum to $90^\circ$. Since these angles lie along a straight edge of the outer square, the angle of the inner quadrilateral at that point is
+\[
+180^\circ - 90^\circ = 90^\circ.
+\]
+So the inner quadrilateral has four equal sides and four right angles, which makes it a square of area $c^2$.
+
+Now we compute the area of the large square in two ways.
+
+On one hand, it is a square with side length $a+b$, so its area is
+\[
+(a+b)^2 = a^2 + 2ab + b^2.
+\]
+
+On the other hand, it is made up of four right triangles, each of area $\tfrac{1}{2}ab$, together with the inner square of area $c^2$. So its area is also
+\[
+4\cdot\frac{ab}{2} + c^2 = 2ab + c^2.
+\]
+
+Both expressions give the area of the same region, so
+\[
+a^2 + 2ab + b^2 = 2ab + c^2.
+\]
+Subtracting $2ab$ from both sides gives
+\[
+a^2 + b^2 = c^2. \qedhere
+\]
+\end{proof}
+
+\end{document}
