@@ -7,7 +7,15 @@
   <atom:link href="https://rpennell-math.github.io/feed.xml" rel="self" type="application/rss+xml"/>
   <description>New articles and interactive demos from Ryan Pennell, Ivy Tech Bloomington.</description>
   <language>en-us</language>
-  <lastBuildDate>Sat, 28 Nov 2026 16:00:00 +0000</lastBuildDate>
+  <lastBuildDate>Sat, 28 Nov 2026 20:00:00 +0000</lastBuildDate>
+  <item>
+    <title>A “Proof” that 1 + 2 + 3 + 4 + ⋯ = −1/12</title>
+    <link>https://rpennell-math.github.io/tangents/minus-one-twelfth.html</link>
+    <guid isPermaLink="true">https://rpennell-math.github.io/tangents/minus-one-twelfth.html</guid>
+    <pubDate>Sat, 28 Nov 2026 20:00:00 +0000</pubDate>
+    <category>Tangents</category>
+    <description>Start with 1 − 1 + 1 − 1 + ⋯ = 1/2, subtract and shift a couple of series, and the positive integers add up to −1/12. Every step looks like algebra.</description>
+  </item>
   <item>
     <title>The Pythagorean Theorem: An Area Proof</title>
     <link>https://rpennell-math.github.io/tangents/pythagorean-area-proof.html</link>
