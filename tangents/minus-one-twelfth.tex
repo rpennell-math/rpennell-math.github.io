@@ -1,0 +1,116 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb}
+\usepackage[margin=1in]{geometry}
+
+\title{A ``Proof'' that $1+2+3+4+\cdots = -\tfrac{1}{12}$}
+\author{Ryan Pennell}
+\date{}
+
+\begin{document}
+\maketitle
+
+\noindent Let
+\[
+G = 1 - 1 + 1 - 1 + 1 - \cdots
+\]
+We note
+\begin{align*}
+1 - G &= 1 - (1 - 1 + 1 - 1 + 1 - \cdots) \\
+      &= 1 - 1 + 1 - 1 + 1 - 1 + \cdots \\
+\implies 1 - G &= G \\
+\implies 1 &= 2G \\
+\implies G &= \tfrac{1}{2}.
+\end{align*}
+
+\noindent Next, let
+\begin{align*}
+S_1 &= 1 + 2 + 3 + 4 + 5 + \cdots \\
+S_2 &= 1 - 2 + 3 - 4 + 5 - \cdots
+\end{align*}
+Then
+\begin{align*}
+S_1 - S_2 &= 0 + 4 + 0 + 8 + 0 + 12 + 0 + 16 + \cdots \\
+          &= 4(1 + 2 + 3 + 4 + \cdots) \\
+\implies S_1 - S_2 &= 4S_1 \\
+\implies S_1 &= -\tfrac{1}{3} S_2.
+\end{align*}
+
+\noindent But, adding $S_2$ to a copy of itself shifted one place,
+\[
+\begin{array}{rcrrrrrrr}
+S_2 &=& 1 & -\,2 & +\,3 & -\,4 & +\,5 & -\,\cdots \\
+S_2 &=&   & 1    & -\,2 & +\,3 & -\,4 & +\,\cdots \\
+\hline
+2S_2 &=& 1 & -\,1 & +\,1 & -\,1 & +\,1 & -\,\cdots
+\end{array}
+\]
+so $2S_2 = G$, and therefore
+\[
+S_2 = \tfrac{1}{2}G = \tfrac{1}{4}.
+\]
+
+\noindent Thus,
+\[
+\boxed{S_1 = -\tfrac{1}{3}\cdot\tfrac{1}{4} = -\tfrac{1}{12}.}
+\]
+
+\newpage
+\section*{What went wrong?}
+
+None of these three series actually adds up to anything. The partial sums of $G$ go $1, 0, 1, 0, \ldots$ forever. The partial sums of $S_2$ go $1, -1, 2, -2, 3, -3, \ldots$, and the partial sums of $S_1$ just keep growing. So the very first line, ``Let $G = 1 - 1 + 1 - \cdots$,'' gives a name to a number that doesn't exist, and every step after that treats it like a number anyway.
+
+Once you allow that, you can prove anything. Group $G$ one way and you get
+\[
+G = (1-1) + (1-1) + (1-1) + \cdots = 0,
+\]
+but group it another way and you get
+\[
+G = 1 + (-1+1) + (-1+1) + \cdots = 1.
+\]
+The same kind of shifting used for $S_2$ breaks $S_1$ completely. Shift $S_1$ one place by sticking a $0$ in front, $0 + 1 + 2 + 3 + \cdots$, call that ``the same series,'' and subtract to get
+\[
+0 = S_1 - S_1 = 1 + 1 + 1 + 1 + \cdots.
+\]
+Now do it again with $T = 1 + 1 + 1 + \cdots$. Subtracting its shifted copy $0 + 1 + 1 + \cdots$ gives $T - T = 1 + 0 + 0 + \cdots$, so $0 = 1$. Any rule that lets you subtract series term by term \emph{and} shift them freely can't give $1 + 2 + 3 + \cdots$ a finite value.
+
+\subsection*{The $\tfrac12$ and $\tfrac14$ aren't random, though}
+
+There are honest ways to assign values to some divergent series. One is to average the partial sums (Ces\`aro summation). For $G$ the averages are $1, \tfrac12, \tfrac23, \tfrac12, \tfrac35, \ldots$, which do settle down to $\tfrac12$.
+
+Another is to turn the series into a power series and let $x \to 1$ from below (Abel summation):
+\[
+1 - x + x^2 - x^3 + \cdots = \frac{1}{1+x} \to \frac12,
+\qquad
+1 - 2x + 3x^2 - 4x^3 + \cdots = \frac{1}{(1+x)^2} \to \frac14.
+\]
+So $G = \tfrac12$ and $S_2 = \tfrac14$ are the ``right'' answers in a real sense. But try the same thing on $S_1$:
+\[
+1 + 2x + 3x^2 + 4x^3 + \cdots = \frac{1}{(1-x)^2} \to \infty.
+\]
+The honest methods say $1 + 2 + 3 + \cdots$ is infinite, which is what you'd expect.
+
+\subsection*{So where does $-\tfrac{1}{12}$ come from?}
+
+From the Riemann zeta function,
+\[
+\zeta(s) = 1 + \frac{1}{2^s} + \frac{1}{3^s} + \frac{1}{4^s} + \cdots,
+\]
+which converges for $s > 1$. There is exactly one way to extend $\zeta$ to a smooth (analytic) function on all of the complex plane except $s = 1$, and that extension has $\zeta(-1) = -\tfrac{1}{12}$. If you plug $s = -1$ into the series itself you get $1 + 2 + 3 + \cdots$, and that's where the claim comes from. But the extended function isn't given by the series there.
+
+The middle of the ``proof'' is actually a real identity in disguise. Let $\eta(s) = 1 - \frac{1}{2^s} + \frac{1}{3^s} - \cdots$. Subtracting,
+\[
+\zeta(s) - \eta(s) = \frac{2}{2^s} + \frac{2}{4^s} + \frac{2}{6^s} + \cdots = 2^{1-s}\zeta(s),
+\qquad\text{so}\qquad
+\zeta(s) = \frac{\eta(s)}{1 - 2^{1-s}}.
+\]
+For $s > 1$ every series here converges and the subtraction is legal. Both sides extend to $s = -1$, where $1 - 2^{2} = -3$ and $\eta(-1) = \tfrac14$, so $\zeta(-1) = -\tfrac13\cdot\tfrac14 = -\tfrac{1}{12}$. That's exactly the line $S_1 = -\tfrac13 S_2$ with $S_2 = \tfrac14$. The trick is a shadow of a true computation, done in a place where it isn't allowed.
+
+There's one more place the number shows up. If you damp the terms a little instead of adding them straight,
+\[
+\sum_{n=1}^{\infty} n\,e^{-n/N} = N^2 - \frac{1}{12} + (\text{something that goes to } 0 \text{ as } N \to \infty).
+\]
+The sum blows up like $N^2$, like it should, but the constant left behind is $-\tfrac{1}{12}$.
+
+So $1 + 2 + 3 + 4 + \cdots$ is not $-\tfrac{1}{12}$. It's infinite. But $-\tfrac{1}{12}$ is the number that's left over when you ask the question more carefully.
+
+\end{document}

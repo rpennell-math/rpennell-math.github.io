@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What Went Wrong? A “Proof” that 1 + 2 + 3 + 4 + ⋯ = −1/12 · Tangents</title>
+<meta name="description" content="The famous manipulation of divergent series that makes 1 + 2 + 3 + 4 + ⋯ come out to −1/12, step by step.">
+<script>
+MathJax = { tex: { inlineMath: [['$','$'], ['\\(','\\)']], macros: { arccot: '\\operatorname{arccot}', artanh: '\\operatorname{artanh}', Ai: '\\operatorname{Ai}', Bi: '\\operatorname{Bi}', Re: '\\operatorname{Re}' } } };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+<style>
+  :root { --ink:#1d2433; --muted:#5b6475; --line:#e3e6ec; --bg:#fafbfc; --accent:#006648; --card:#fff; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family: Georgia, "Times New Roman", serif; color:var(--ink); background:var(--bg); line-height:1.6; }
+  header { background:#006648; color:#fff; padding:2.6rem 1.25rem 2.2rem; }
+  .wrap { max-width:760px; margin:0 auto; }
+  .kicker { font-family:system-ui,sans-serif; letter-spacing:.08em; text-transform:uppercase; font-size:.85rem; opacity:.85; margin:0; }
+  .kicker a { color:#fff; text-decoration:none; }
+  header h1 { font-size:2.1rem; margin:.3rem 0 .2rem; font-weight:normal; }
+  header .sub { font-size:1.2rem; margin:0 0 .6rem; opacity:.92; }
+  header p { margin:.2rem 0; opacity:.9; }
+  .btns { margin-top:1.3rem; display:flex; gap:.75rem; flex-wrap:wrap; }
+  .btn { font-family:system-ui,sans-serif; display:inline-block; padding:.6rem 1.05rem; border-radius:6px; text-decoration:none; font-weight:600; font-size:.95rem; }
+  .btn.primary { background:#fff; color:#006648; }
+  .btn.ghost { border:1px solid rgba(255,255,255,.6); color:#fff; }
+  main { padding:2rem 1.25rem 3rem; font-size:1.07rem; }
+  h2 { font-weight:normal; font-size:1.45rem; margin:2.2rem 0 .6rem; border-bottom:1px solid var(--line); padding-bottom:.3rem; }
+  h3 { font-weight:normal; font-style:italic; font-size:1.15rem; margin:1.6rem 0 .4rem; }
+  .abstract { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:1rem 1.25rem; font-size:.98rem; }
+  .abstract .label { font-family:system-ui,sans-serif; font-size:.8rem; text-transform:uppercase; letter-spacing:.07em; color:var(--muted); display:block; margin-bottom:.3rem; font-weight:600; }
+  .env { background:var(--card); border:1px solid var(--line); border-left:4px solid var(--accent); border-radius:8px; padding:.9rem 1.2rem; margin:1.2rem 0; }
+  .env.plain { border-left-color:#c3c8d1; }
+  .env .label { font-family:system-ui,sans-serif; font-weight:700; font-size:.95rem; color:var(--accent); }
+  .env.plain .label { color:var(--muted); }
+  .proof { margin:.6rem 0 1.4rem 0; }
+  .proof > .label, .rem > .label { font-style:italic; }
+  .qed { float:right; }
+  .tablewrap { overflow-x:auto; }
+  table { border-collapse:collapse; margin:1.2rem auto .4rem; font-size:.98rem; background:var(--card); }
+  th, td { padding:.45rem .9rem; text-align:left; white-space:nowrap; }
+  thead th { border-top:1px solid var(--ink); border-bottom:1px solid var(--ink); font-weight:normal; }
+  tbody tr:last-child td { border-bottom:1px solid var(--ink); }
+  .caption { text-align:center; color:var(--muted); font-size:.92rem; margin-bottom:1.2rem; }
+  .refs { font-size:.95rem; padding-left:1.8rem; }
+  .refs li { margin-bottom:.45rem; overflow-wrap:anywhere; }
+  a { color:var(--accent); }
+  footer { text-align:center; color:var(--muted); font-size:.85rem; padding:0 1rem 2.5rem; font-family:system-ui,sans-serif; }
+  mjx-container[display="true"] { overflow-x:auto; overflow-y:hidden; }
+  .fig { display:block; width:100%; max-width:420px; height:auto; margin:1.5rem auto; }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <p class="kicker"><a href="https://rpennell-math.github.io/">&larr; Home</a> · <a href="./">Tangents</a> · <a href="minus-one-twelfth.html">Back to the &ldquo;proof&rdquo;</a></p>
+    <h1>What Went Wrong? A &ldquo;Proof&rdquo; that $1+2+3+4+\cdots = -\tfrac{1}{12}$</h1>
+    <p>Ryan Pennell · Ivy Tech Community College, Bloomington, Indiana · November 2026</p>
+    <div class="btns">
+      <a class="btn primary" href="minus-one-twelfth.pdf">PDF version</a>
+      <a class="btn ghost" href="minus-one-twelfth.tex" download>LaTeX source</a>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+
+<p>None of these three series actually adds up to anything. The partial sums of $G$ go $1, 0, 1, 0, \ldots$ forever. The partial sums of $S_2$ go $1, -1, 2, -2, 3, -3, \ldots$, and the partial sums of $S_1$ just keep growing. So the very first line, &ldquo;Let $G = 1 - 1 + 1 - \cdots$,&rdquo; gives a name to a number that doesn&rsquo;t exist, and every step after that treats it like a number anyway.</p>
+
+<p>Once you allow that, you can prove anything. Group $G$ one way and you get
+\[
+G = (1-1) + (1-1) + (1-1) + \cdots = 0,
+\]
+but group it another way and you get
+\[
+G = 1 + (-1+1) + (-1+1) + \cdots = 1.
+\]
+The same kind of shifting used for $S_2$ breaks $S_1$ completely. Shift $S_1$ one place by sticking a $0$ in front, $0 + 1 + 2 + 3 + \cdots$, call that &ldquo;the same series,&rdquo; and subtract to get
+\[
+0 = S_1 - S_1 = 1 + 1 + 1 + 1 + \cdots.
+\]
+Now do it again with $T = 1 + 1 + 1 + \cdots$. Subtracting its shifted copy $0 + 1 + 1 + \cdots$ gives $T - T = 1 + 0 + 0 + \cdots$, so $0 = 1$. Any rule that lets you subtract series term by term <em>and</em> shift them freely can&rsquo;t give $1 + 2 + 3 + \cdots$ a finite value.</p>
+
+<h3>The $\tfrac12$ and $\tfrac14$ aren&rsquo;t random, though</h3>
+
+<p>There are honest ways to assign values to some divergent series. One is to average the partial sums (Cesàro summation). For $G$ the averages are $1, \tfrac12, \tfrac23, \tfrac12, \tfrac35, \ldots$, which do settle down to $\tfrac12$.</p>
+
+<p>Another is to turn the series into a power series and let $x \to 1$ from below (Abel summation):
+\[
+1 - x + x^2 - x^3 + \cdots = \frac{1}{1+x} \to \frac12,
+\qquad
+1 - 2x + 3x^2 - 4x^3 + \cdots = \frac{1}{(1+x)^2} \to \frac14.
+\]
+So $G = \tfrac12$ and $S_2 = \tfrac14$ are the &ldquo;right&rdquo; answers in a real sense. But try the same thing on $S_1$:
+\[
+1 + 2x + 3x^2 + 4x^3 + \cdots = \frac{1}{(1-x)^2} \to \infty.
+\]
+The honest methods say $1 + 2 + 3 + \cdots$ is infinite, which is what you&rsquo;d expect.</p>
+
+<h3>So where does $-\tfrac{1}{12}$ come from?</h3>
+
+<p>From the Riemann zeta function,
+\[
+\zeta(s) = 1 + \frac{1}{2^s} + \frac{1}{3^s} + \frac{1}{4^s} + \cdots,
+\]
+which converges for $s > 1$. There is exactly one way to extend $\zeta$ to a smooth (analytic) function on all of the complex plane except $s = 1$, and that extension has $\zeta(-1) = -\tfrac{1}{12}$. If you plug $s = -1$ into the series itself you get $1 + 2 + 3 + \cdots$, and that&rsquo;s where the claim comes from. But the extended function isn&rsquo;t given by the series there.</p>
+
+<p>The middle of the &ldquo;proof&rdquo; is actually a real identity in disguise. Let $\eta(s) = 1 - \frac{1}{2^s} + \frac{1}{3^s} - \cdots$. Subtracting,
+\[
+\zeta(s) - \eta(s) = \frac{2}{2^s} + \frac{2}{4^s} + \frac{2}{6^s} + \cdots = 2^{1-s}\zeta(s),
+\qquad\text{so}\qquad
+\zeta(s) = \frac{\eta(s)}{1 - 2^{1-s}}.
+\]
+For $s > 1$ every series here converges and the subtraction is legal. Both sides extend to $s = -1$, where $1 - 2^{2} = -3$ and $\eta(-1) = \tfrac14$, so $\zeta(-1) = -\tfrac13\cdot\tfrac14 = -\tfrac{1}{12}$. That&rsquo;s exactly the line $S_1 = -\tfrac13 S_2$ with $S_2 = \tfrac14$. The trick is a shadow of a true computation, done in a place where it isn&rsquo;t allowed.</p>
+
+<p>There&rsquo;s one more place the number shows up. If you damp the terms a little instead of adding them straight,
+\[
+\sum_{n=1}^{\infty} n\,e^{-n/N} = N^2 - \frac{1}{12} + (\text{something that goes to } 0 \text{ as } N \to \infty).
+\]
+The sum blows up like $N^2$, like it should, but the constant left behind is $-\tfrac{1}{12}$.</p>
+
+<p>So $1 + 2 + 3 + 4 + \cdots$ is not $-\tfrac{1}{12}$. It&rsquo;s infinite. But $-\tfrac{1}{12}$ is the number that&rsquo;s left over when you ask the question more carefully.</p>
+
+</main>
+<footer><a href="./">More from Tangents</a> · Ryan Pennell, Ivy Tech Bloomington</footer>
+</body>
+</html>
