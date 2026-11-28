@@ -7,7 +7,15 @@
   <atom:link href="https://rpennell-math.github.io/feed.xml" rel="self" type="application/rss+xml"/>
   <description>New articles and interactive demos from Ryan Pennell, Ivy Tech Bloomington.</description>
   <language>en-us</language>
-  <lastBuildDate>Thu, 19 Nov 2026 13:15:52 +0000</lastBuildDate>
+  <lastBuildDate>Sat, 28 Nov 2026 16:00:00 +0000</lastBuildDate>
+  <item>
+    <title>The Pythagorean Theorem: An Area Proof</title>
+    <link>https://rpennell-math.github.io/tangents/pythagorean-area-proof.html</link>
+    <guid isPermaLink="true">https://rpennell-math.github.io/tangents/pythagorean-area-proof.html</guid>
+    <pubDate>Sat, 28 Nov 2026 16:00:00 +0000</pubDate>
+    <category>Tangents</category>
+    <description>Four copies of a right triangle inside a square of side a + b leave a tilted square of side c in the middle. Computing the big square’s area two ways gives a² + b² = c².</description>
+  </item>
   <item>
     <title>Which Way Does the Ellipse Stretch?</title>
     <link>https://rpennell-math.github.io/demos/ellipse-stretch.html</link>
