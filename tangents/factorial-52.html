@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How Big Is 52!? Bounding a Factorial with Quadrature Rules · Tangents</title>
+<meta name="description" content="Pinning down 10^67 &lt; 52! &lt; 10^68 with calculus: the trapezoid and midpoint rules give two-sided bounds on ln(52!), and why the midpoint rule does better.">
+<script>
+MathJax = { tex: { inlineMath: [['$','$'], ['\\(','\\)']], macros: { arccot: '\\operatorname{arccot}', artanh: '\\operatorname{artanh}', Ai: '\\operatorname{Ai}', Bi: '\\operatorname{Bi}', Re: '\\operatorname{Re}' } } };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+<style>
+  :root { --ink:#1d2433; --muted:#5b6475; --line:#e3e6ec; --bg:#fafbfc; --accent:#006648; --card:#fff; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family: Georgia, "Times New Roman", serif; color:var(--ink); background:var(--bg); line-height:1.6; }
+  header { background:#006648; color:#fff; padding:2.6rem 1.25rem 2.2rem; }
+  .wrap { max-width:760px; margin:0 auto; }
+  .kicker { font-family:system-ui,sans-serif; letter-spacing:.08em; text-transform:uppercase; font-size:.85rem; opacity:.85; margin:0; }
+  .kicker a { color:#fff; text-decoration:none; }
+  header h1 { font-size:2.1rem; margin:.3rem 0 .2rem; font-weight:normal; }
+  header .sub { font-size:1.2rem; margin:0 0 .6rem; opacity:.92; }
+  header p { margin:.2rem 0; opacity:.9; }
+  .btns { margin-top:1.3rem; display:flex; gap:.75rem; flex-wrap:wrap; }
+  .btn { font-family:system-ui,sans-serif; display:inline-block; padding:.6rem 1.05rem; border-radius:6px; text-decoration:none; font-weight:600; font-size:.95rem; }
+  .btn.primary { background:#fff; color:#006648; }
+  .btn.ghost { border:1px solid rgba(255,255,255,.6); color:#fff; }
+  main { padding:2rem 1.25rem 3rem; font-size:1.07rem; }
+  h2 { font-weight:normal; font-size:1.45rem; margin:2.2rem 0 .6rem; border-bottom:1px solid var(--line); padding-bottom:.3rem; }
+  h3 { font-weight:normal; font-style:italic; font-size:1.15rem; margin:1.6rem 0 .4rem; }
+  .abstract { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:1rem 1.25rem; font-size:.98rem; }
+  .abstract .label { font-family:system-ui,sans-serif; font-size:.8rem; text-transform:uppercase; letter-spacing:.07em; color:var(--muted); display:block; margin-bottom:.3rem; font-weight:600; }
+  .env { background:var(--card); border:1px solid var(--line); border-left:4px solid var(--accent); border-radius:8px; padding:.9rem 1.2rem; margin:1.2rem 0; }
+  .env.plain { border-left-color:#c3c8d1; }
+  .env .label { font-family:system-ui,sans-serif; font-weight:700; font-size:.95rem; color:var(--accent); }
+  .env.plain .label { color:var(--muted); }
+  .proof { margin:.6rem 0 1.4rem 0; }
+  .proof > .label, .rem > .label { font-style:italic; }
+  .qed { float:right; }
+  .tablewrap { overflow-x:auto; }
+  table { border-collapse:collapse; margin:1.2rem auto .4rem; font-size:.98rem; background:var(--card); }
+  th, td { padding:.45rem .9rem; text-align:left; white-space:nowrap; }
+  thead th { border-top:1px solid var(--ink); border-bottom:1px solid var(--ink); font-weight:normal; }
+  tbody tr:last-child td { border-bottom:1px solid var(--ink); }
+  .caption { text-align:center; color:var(--muted); font-size:.92rem; margin-bottom:1.2rem; }
+  .refs { font-size:.95rem; padding-left:1.8rem; }
+  .refs li { margin-bottom:.45rem; overflow-wrap:anywhere; }
+  a { color:var(--accent); }
+  footer { text-align:center; color:var(--muted); font-size:.85rem; padding:0 1rem 2.5rem; font-family:system-ui,sans-serif; }
+  mjx-container[display="true"] { overflow-x:auto; overflow-y:hidden; }
+  mjx-container[display="true"] { overflow-x:auto; overflow-y:hidden; max-width:100%; }
+  .secnum { color:var(--muted); margin-right:.35rem; }
+  table.results { border-collapse:collapse; margin:1.4rem auto; font-variant-numeric:tabular-nums; font-size:.97rem; }
+  table.results th, table.results td { padding:.4rem .9rem; text-align:right; border-bottom:1px solid var(--line); }
+  table.results th:first-child, table.results td:first-child { text-align:left; }
+  table.results thead th { border-bottom:2px solid #1d2433; font-weight:600; }
+  table.results tr.exact td { border-top:2px solid #1d2433; font-weight:600; }
+  .fig { display:block; width:100%; max-width:420px; height:auto; margin:1.5rem auto; }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <p class="kicker"><a href="https://rpennell-math.github.io/">&larr; Home</a> · <a href="./">Tangents</a></p>
+    <h1>How Big Is $52!$? Bounding a Factorial with Quadrature Rules</h1>
+    <p>Ryan Pennell · Ivy Tech Community College, Bloomington, Indiana · November 2026</p>
+    <div class="btns">
+      <a class="btn primary" href="factorial-52.pdf">PDF version</a>
+      <a class="btn ghost" href="factorial-52.tex" download>LaTeX source</a>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+
+<h2><span class="secnum">1</span> The question</h2>
+
+<p>Find integers $x$ and $y$ with $10^x < 52! < 10^y$, which is the same as estimating
+\[
+  \log_{10}(52!) = \frac{\ln(52!)}{\ln 10}, \qquad
+  \ln(52!) = \sum_{k=1}^{52} \ln k .
+\]
+The exact value is
+\[
+  52! = 80658175170943878571660636856403766975289505440883277824 \times 10^{12}
+      \approx 8.0658 \times 10^{67},
+\]
+so $\log_{10}(52!) \approx 67.9066$, and $10^{67} < 52! < 10^{68}$.
+The goal is to get this from calculus without computing $52!$.</p>
+
+<p>The key point is that the problem is turned around from the usual quadrature setting.
+The integral
+\[
+  \int \ln x \, dx = x\ln x - x
+\]
+is known exactly. The unknown is the <em>sum</em>. So we want a quadrature rule whose
+approximating sum <em>is</em> $\sum \ln k$; then the exact integral, together with the
+rule's error estimate, tells us about the sum.</p>
+
+<h2><span class="secnum">2</span> Crude integral bounds</h2>
+
+<p>Since $\ln x$ is increasing,
+\[
+  \int_1^{52} \ln x\,dx \;<\; \sum_{k=2}^{52} \ln k \;<\; \int_1^{53} \ln x\,dx ,
+\]
+which gives $154.465 < \ln(52!) < 158.425$, or
+\[
+  67.08 < \log_{10}(52!) < 68.80 .
+\]
+This interval contains $68$, so it does not settle the question. We need something sharper.</p>
+
+<h2><span class="secnum">3</span> The trapezoid rule</h2>
+
+<p>With $h = 1$ and nodes $1, 2, \dots, 52$,
+\[
+  T = \tfrac12 \ln 1 + \ln 2 + \cdots + \ln 51 + \tfrac12 \ln 52
+    = \ln(52!) - \tfrac12 \ln 52 .
+\]
+Because $\ln x$ is concave, the trapezoid rule underestimates the integral on every
+subinterval, so $T < \int_1^{52}\ln x\,dx$. This gives a rigorous <em>upper</em> bound:
+\[
+  \ln(52!) < \int_1^{52} \ln x\,dx + \tfrac12 \ln 52 = 52\ln 52 - 51 + \tfrac12\ln 52
+  \approx 156.4403 ,
+\]
+so $\log_{10}(52!) < 67.9412$.</p>
+
+<p><strong>Error correction.</strong> The Euler&ndash;Maclaurin formula gives
+\[
+  T - \int_a^b f \approx \frac{h^2}{12}\bigl(f'(b) - f'(a)\bigr)
+  = \frac{1}{12}\left(\frac{1}{52} - 1\right) \approx -0.0817 ,
+\]
+so $\ln(52!) \approx 156.3586$ and $\log_{10}(52!) \approx 67.9057$.</p>
+
+<h2><span class="secnum">4</span> The midpoint rule</h2>
+
+<p>Center an interval of width $1$ at each integer $k$:
+\[
+  \ln k \approx \int_{k-1/2}^{k+1/2} \ln x\,dx .
+\]
+Summing from $k = 2$ to $52$ (we can skip $k=1$ because $\ln 1 = 0$, which also avoids
+the badly behaved interval near $0$), the midpoint sum is <em>exactly</em>
+$\ln(52!)$, with no endpoint fix-up needed:
+\[
+  \ln(52!) = \sum_{k=2}^{52} \ln k \approx \int_{3/2}^{105/2} \ln x\,dx
+  = \Bigl[x\ln x - x\Bigr]_{3/2}^{105/2} \approx 156.3345 .
+\]
+For a concave function the midpoint rule <em>overestimates</em> the integral on each
+subinterval, so this is a rigorous <em>lower</em> bound:
+\[
+  \log_{10}(52!) > 67.8952 .
+\]</p>
+
+<p><strong>Error correction.</strong> \[
+  \int_a^b f - M \approx \frac{h^2}{24}\bigl(f'(b) - f'(a)\bigr)
+  = \frac{1}{24}\left(\frac{1}{52.5} - \frac{1}{1.5}\right) \approx -0.0270 ,
+\]
+so $\ln(52!) \approx 156.3615$ and $\log_{10}(52!) \approx 67.9069$.</p>
+
+<h2><span class="secnum">5</span> Two-sided bound</h2>
+
+<p>Putting the trapezoid and midpoint results together, using only concavity:
+\[
+  \boxed{\,67.895 < \log_{10}(52!) < 67.942\,}
+\]
+In particular $10^{67} < 52! < 10^{68}$.</p>
+
+<table class="results">
+<thead><tr><th>Method</th><th>$\ln(52!)$</th><th>$\log_{10}(52!)$</th></tr></thead>
+<tbody>
+<tr><td>Crude lower bound $\int_1^{52}$</td><td>154.4647</td><td>67.0832</td></tr>
+<tr><td>Crude upper bound $\int_1^{53}$</td><td>158.4255</td><td>68.8033</td></tr>
+<tr><td>Trapezoid (upper bound)</td><td>156.4403</td><td>67.9412</td></tr>
+<tr><td>Midpoint (lower bound)</td><td>156.3345</td><td>67.8952</td></tr>
+<tr><td>Trapezoid + correction</td><td>156.3586</td><td>67.9057</td></tr>
+<tr><td>Midpoint + correction</td><td>156.3615</td><td>67.9069</td></tr>
+<tr><td>Stirling, $n\ln n - n + \tfrac12\ln(2\pi n)$</td><td>156.3594</td><td>67.9060</td></tr>
+<tr class="exact"><td>Exact</td><td>156.3608</td><td>67.9066</td></tr>
+</tbody>
+</table>
+
+<h2><span class="secnum">6</span> Why the midpoint rule does better</h2>
+
+<h3><span class="secnum">6.1</span> A termwise proof</h3>
+
+<p>With $h=1$, Taylor's theorem gives the single-interval errors
+\begin{align*}
+  \int_{m-1/2}^{m+1/2} f - f(m) &= \frac{f''(\xi_m)}{24},
+    & \xi_m &\in \bigl(m-\tfrac12,\, m+\tfrac12\bigr),\\
+  \int_{k}^{k+1} f - \frac{f(k)+f(k+1)}{2} &= -\frac{f''(\eta_k)}{12},
+    & \eta_k &\in (k,\, k+1).
+\end{align*}
+For $f(x) = \ln x$ we have $f''(x) = -1/x^2$, so the error magnitudes satisfy
+\[
+  |E_M^{(m)}| = \frac{1}{24\,\xi_m^2} < \frac{1}{24\,(m-\frac12)^2},
+  \qquad
+  |E_T^{(k)}| = \frac{1}{12\,\eta_k^2} > \frac{1}{12\,(k+1)^2}.
+\]</p>
+
+<div class="env"><span class="label">Proposition 1.</span>
+
+For $f(x) = \ln x$ and every $n \ge 2$, the total midpoint error on $[\tfrac32, n+\tfrac12]$
+is smaller in magnitude than the total trapezoid error on $[1, n]$.
+
+</div>
+
+<div class="proof"><span class="label">Proof.</span>
+
+Pair the midpoint interval centered at $m$ with the trapezoid interval $[m-1, m]$, for
+$m = 2, \dots, n$. Using the bounds above, the midpoint error on its interval is smaller
+than the trapezoid error on its interval whenever
+\[
+  \frac{1}{24(m-\frac12)^2} \le \frac{1}{12 m^2}
+  \iff m^2 \le 2\left(m - \tfrac12\right)^2
+  \iff m \le \sqrt2\left(m-\tfrac12\right)
+  \iff m \ge \frac{1}{2 - \sqrt2} \approx 1.707 ,
+\]
+which holds for every $m \ge 2$. Since $f'' < 0$ everywhere, all midpoint errors have one
+sign and all trapezoid errors have the opposite sign, so there is no cancellation within
+either rule. Summing the termwise inequalities gives the result.
+ <span class="qed">$\square$</span>
+</div>
+
+<div class="env plain"><span class="label">Remark.</span>
+
+The bound is actually stronger than needed: on each pair of intervals, the midpoint
+rule's <em>worst</em> case is smaller than the trapezoid rule's <em>best</em> case.
+
+</div>
+
+<h3><span class="secnum">6.2</span> Where the factor of 3 comes from</h3>
+
+<p>The two total error estimates are
+\[
+  \text{Trapezoid: } \frac{1}{12}\left(1 - \frac{1}{52}\right) \approx 0.082, \qquad
+  \text{Midpoint: } \frac{1}{24}\left(\frac{1}{1.5} - \frac{1}{52.5}\right) \approx 0.027.
+\]
+The error comes mostly from where the curvature $|f''| = 1/x^2$ is large, near $x = 1$.
+The factor of $2$ comes from the constants ($\tfrac1{24}$ versus $\tfrac1{12}$). The
+remaining factor of about $1.5$ comes from the midpoint integral starting at $1.5$
+instead of $1$, which skips the most sharply curved part of $\ln x$.</p>
+
+<h3><span class="secnum">6.3</span> Is the midpoint rule always better?</h3>
+
+<p>For $\ln x$, yes: the proof above works for every $n \ge 2$.</p>
+
+<p>In general, no. When $f''$ is roughly constant on an interval, the midpoint error is
+about $-\tfrac12$ times the trapezoid error, so the midpoint rule usually wins. But if
+$f''$ changes sign, the trapezoid rule's errors can cancel, and on an interval where
+$f''$ varies a lot the two rules can trade places. &ldquo;Half the error&rdquo; is an asymptotic
+statement, not a theorem for every function on every grid.</p>
+
+<h2><span class="secnum">7</span> Why not Simpson's rule?</h2>
+
+<p>Integration accuracy is not the bottleneck here, since the integral is known exactly.
+What we need is a rule whose approximating sum is $\sum \ln k$ with every term weighted
+equally. Simpson's rule with $h = 1$ on $[2, 52]$ has weights $1, 4, 2, 4, \dots, 4, 1$:
+\[
+  S = \frac13\Bigl[\ln 2 + 4\ln 3 + 2\ln 4 + 4\ln 5 + \cdots + 4\ln 51 + \ln 52\Bigr],
+\]
+which is the logarithm of a lopsided product that weights odd numbers more heavily than
+even ones. Untangling it requires other unknown products, such as the double factorial
+$51!!$, so we would be no closer to $52!$.</p>
+
+<p>Simpson's rule does appear in the background, though. On a single interval it is the
+combination
+\[
+  S = \frac{2M + T}{3},
+\]
+which cancels the leading error term precisely because the trapezoid and midpoint errors
+are in the ratio of about $-2 : 1$. That same ratio is why the trapezoid and midpoint
+bounds land on opposite sides of the true value, with the midpoint bound closer.</p>
+
+<h2><span class="secnum">8</span> Connection to Stirling's formula</h2>
+
+<p>Carrying the Euler&ndash;Maclaurin expansion further (and determining the constant) gives
+Stirling's formula,
+\[
+  \ln n! = n\ln n - n + \tfrac12\ln(2\pi n) + \frac{1}{12n} - \cdots ,
+\]
+which gives $\log_{10}(52!) \approx 67.9060$ without the $\frac1{12n}$ term and
+$67.90665$ with it.</p>
+
+</main>
+<footer><a href="./">More from Tangents</a> · Ryan Pennell, Ivy Tech Bloomington</footer>
+</body>
+</html>
