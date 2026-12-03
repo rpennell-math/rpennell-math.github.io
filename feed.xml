@@ -7,7 +7,15 @@
   <atom:link href="https://rpennell-math.github.io/feed.xml" rel="self" type="application/rss+xml"/>
   <description>New articles and interactive demos from Ryan Pennell, Ivy Tech Bloomington.</description>
   <language>en-us</language>
-  <lastBuildDate>Sun, 29 Nov 2026 16:00:00 +0000</lastBuildDate>
+  <lastBuildDate>Thu, 03 Dec 2026 15:00:00 +0000</lastBuildDate>
+  <item>
+    <title>Which Series Test Do I Use?</title>
+    <link>https://rpennell-math.github.io/demos/series-tests.html</link>
+    <guid isPermaLink="true">https://rpennell-math.github.io/demos/series-tests.html</guid>
+    <pubDate>Thu, 03 Dec 2026 15:00:00 +0000</pubDate>
+    <category>Interactive Demos</category>
+    <description>The Section 11.7 strategy as a decision key: answer one yes-or-no question at a time and stop at the first Yes. Explore the key, or practice on nine series and get feedback at every step.</description>
+  </item>
   <item>
     <title>How Big Is 52!? Bounding a Factorial with Quadrature Rules</title>
     <link>https://rpennell-math.github.io/tangents/factorial-52.html</link>
