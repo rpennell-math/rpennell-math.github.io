@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Which Series Test? · Interactive Demos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Libre+Caslon+Text:wght@400;700&display=swap">
+<style>
+/* VOICE: calm, clear classroom tool, like a good worksheet
+   IDEA: a botanist's decision key: answer one question, move one rung down
+   PICTURE: the key itself, as a ladder of seven rungs beside a large question card
+   COLOUR and TYPE: white paper, ink, one deep teal, a warm orange for "Yes"; Libre Caslon titles, Inter body
+   LAYOUT: modest title, then the working key filling the first screen; stacks under 760px */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1416);--ink:light-dark(#14161a,#e8eef0);--mute:light-dark(#4d5560,#a9b5ba);--rule:light-dark(#d9dee3,#2a3a3f);--teal:light-dark(#0b5d63,#5cc3c9);--tealbg:light-dark(#e6f1f2,#12292c);--yes:light-dark(#9a4a00,#ffb066);--yesbg:light-dark(#fff1e3,#2c1d0f);--card:light-dark(#f7f9fa,#132024)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Libre Caslon Text",Georgia,serif;font-weight:700;line-height:1.1;text-wrap:balance;margin:0}
+button{font:inherit;cursor:pointer}button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+math{font-size:1.08em}
+.crumbs{font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;margin:0 0 10px}
+.crumbs a{color:light-dark(#006648,#5cc49a);text-decoration:none;font-weight:600}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{padding:clamp(24px,4vw,44px) max(5vw,16px) 12px;max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;gap:16px 32px;align-items:end;justify-content:space-between}
+.top h1{font-size:clamp(32px,4.4vw,46px)}
+.top p{margin:8px 0 0;color:var(--mute);max-width:60ch}
+.modes{display:flex;border:1.5px solid var(--teal);border-radius:999px;padding:3px;gap:3px}
+.modes button{border:0;background:none;color:var(--teal);font-weight:600;padding:10px 20px;border-radius:999px;min-height:44px}
+.modes button[aria-pressed=true]{background:var(--teal);color:var(--bg)}
+</style>
+<header class="top">
+  <div>
+    <p class="crumbs"><a href="https://rpennell-math.github.io/">&larr; Home</a> · <a href="./">Interactive Demos</a></p>
+    <h1>Which series test do I use?</h1>
+    <p>The Section 11.7 strategy as a decision key. Answer one question at a time, and stop at the first Yes.</p>
+  </div>
+  <div class="modes" role="group" aria-label="Mode">
+    <button id="mExplore" aria-pressed="true">Explore the key</button>
+    <button id="mPractice" aria-pressed="false">Practice</button>
+  </div>
+</header>
+
+<style>
+.main{max-width:1240px;margin:0 auto;padding:12px max(5vw,16px) 48px;display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:760px){.main{grid-template-columns:minmax(0,1fr)}.ladder{order:2}}
+.ladder{list-style:none;margin:0;padding:0;position:relative}
+.ladder::before{content:"";position:absolute;left:19px;top:20px;bottom:20px;width:2px;background:var(--rule)}
+.ladder li{position:relative;display:flex;gap:14px;align-items:center;padding:8px 0;color:var(--mute)}
+.dot{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:700;background:var(--bg);border:2px solid var(--rule);position:relative;z-index:1}
+.ladder li.cur{color:var(--ink);font-weight:600}.ladder li.cur .dot{border-color:var(--teal);background:var(--teal);color:var(--bg)}
+.ladder li.no .dot{border-color:var(--teal);color:var(--teal)}
+.ladder li.hit{color:var(--yes);font-weight:700}.ladder li.hit .dot{border-color:var(--yes);background:var(--yesbg);color:var(--yes)}
+.ladder small{display:block;font-weight:400;color:var(--mute);font-size:13px}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:16px;padding:clamp(20px,3vw,36px);min-height:420px;display:flex;flex-direction:column;gap:18px}
+.series{background:var(--bg);border:1px dashed var(--teal);border-radius:12px;padding:14px 18px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
+.series span{font-size:13px;color:var(--mute);font-weight:600}
+.series math{font-size:1.45em}
+.qnum{font-size:13px;font-weight:600;color:var(--teal);margin:0}
+.q{font-size:clamp(22px,2.6vw,30px);font-family:"Libre Caslon Text",Georgia,serif;line-height:1.3;margin:0}
+.btns{display:flex;flex-wrap:wrap;gap:12px}
+.yes,.no{min-height:52px;min-width:120px;padding:0 26px;border-radius:12px;font-weight:700;font-size:17px;border:2px solid}
+.yes{background:var(--yesbg);border-color:var(--yes);color:var(--yes)}
+.no{background:var(--bg);border-color:var(--teal);color:var(--teal)}
+.hint{color:var(--mute);margin:0}
+.result{border-radius:12px;padding:18px 20px;background:var(--yesbg);border:1.5px solid var(--yes)}
+.result h2{font-size:24px;color:var(--yes);margin-bottom:8px}.result p{margin:6px 0}
+.fb{border-radius:10px;padding:12px 16px;margin:0}
+.fb.ok{background:var(--tealbg);color:var(--ink)}.fb.bad{background:var(--yesbg);color:var(--ink)}
+.nav{display:flex;flex-wrap:wrap;gap:10px;margin-top:auto}
+.nav button{min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);font-weight:500}
+.nav button:disabled{opacity:.45;cursor:default}
+.foot{max-width:1240px;margin:0 auto;padding:0 max(5vw,16px) 40px;color:var(--mute);font-size:14px}
+</style>
+<main class="main">
+  <ol class="ladder" id="ladder" aria-label="The seven questions"></ol>
+  <section class="card" id="card" aria-live="polite"></section>
+</main>
+<p class="foot">Practice series are standard textbook-style examples. Sums start at n = 1 unless shown otherwise.</p>
+
+<script>
+{
+const mi=x=>`<mi>${x}</mi>`,mn=x=>`<mn>${x}</mn>`,mo=x=>`<mo>${x}</mo>`,r=(...a)=>`<mrow>${a.join('')}</mrow>`;
+const fr=(a,b)=>`<mfrac>${a}${b}</mfrac>`,sp=(a,b)=>`<msup>${a}${b}</msup>`,sb=(a,b)=>`<msub>${a}${b}</msub>`;
+const M=(x,alt)=>`<math alttext="${alt}">${x}</math>`;
+const S=(f='1')=>`<munderover><mo>∑</mo>${r(mi('n'),mo('='),mn(f))}<mi>∞</mi></munderover>`;
+const lim=`<munder><mo>lim</mo>${r(mi('n'),mo('→'),mi('∞'))}</munder>`;
+const an=sb(mi('a'),mi('n')),bn=sb(mi('b'),mi('n')),ab=x=>r(mo('|'),x,mo('|'));
+const neg=r(mo('('),mo('−'),mn('1'),mo(')'));
+const sqrt=x=>`<msqrt>${x}</msqrt>`;
+
+const steps=[
+ {name:'Test for Divergence',sub:'limit of the terms',
+  q:`Is ${M(r(lim,an,mo('≠'),mn('0')),'limit of a n is not 0')}, or does the limit not exist?`,
+  title:'The series diverges',
+  body:`By the Test for Divergence. You are done.`,
+  no:`A limit of 0 tells you nothing yet. Keep going.`},
+ {name:'Geometric or p-series',sub:'known answers',
+  q:`Is it a geometric series or a p-series?`,
+  title:'Use the known answer',
+  body:`Geometric ${M(r(S(),mi('a'),sp(mi('r'),r(mi('n'),mo('−'),mn('1')))),'sum a r to the n minus 1')} converges to ${M(fr(mi('a'),r(mn('1'),mo('−'),mi('r'))),'a over 1 minus r')} if ${M(r(ab(mi('r')),mo('&lt;'),mn('1')),'absolute r less than 1')}, and diverges if ${M(r(ab(mi('r')),mo('≥'),mn('1')),'absolute r at least 1')}.<br>The p-series ${M(r(S(),fr(mn('1'),sp(mi('n'),mi('p')))),'sum 1 over n to the p')} converges if ${M(r(mi('p'),mo('&gt;'),mn('1')),'p greater than 1')}, and diverges if ${M(r(mi('p'),mo('≤'),mn('1')),'p at most 1')}.`},
+ {name:'Alternating Series Test',sub:'signs alternate',
+  q:`Is it alternating, of the form ${M(r(S(),sp(neg,mi('n')),bn),'sum of negative 1 to the n times b n')} with ${M(r(bn,mo('&gt;'),mn('0')),'b n positive')}?`,
+  title:'Alternating Series Test',
+  body:`If ${M(r(sb(mi('b'),r(mi('n'),mo('+'),mn('1'))),mo('≤'),bn),'b n plus 1 at most b n')} and ${M(r(lim,bn,mo('='),mn('0')),'limit of b n is 0')}, the series converges. To check absolute convergence, run ${M(r(S(),ab(an)),'sum of absolute a n')} through this key from the top.`},
+ {name:'Ratio Test',sub:'factorials or cⁿ',
+  q:`Does the term contain factorials such as ${M(r(mi('n'),mo('!')),'n factorial')}, or powers with a constant base such as ${M(sp(mi('c'),mi('n')),'c to the n')}?`,
+  title:'Ratio Test',
+  body:`Find ${M(r(mi('L'),mo('='),lim,ab(fr(sb(mi('a'),r(mi('n'),mo('+'),mn('1'))),an))),'L equals limit of absolute a n plus 1 over a n')}. If L &lt; 1, it converges absolutely. If L &gt; 1, it diverges. If L = 1, there's no conclusion, so try another test.`},
+ {name:'Root Test',sub:'whole term to the n',
+  q:`Is the whole term raised to the n-th power, like ${M(sp(r(mo('('),bn,mo(')')),mi('n')),'b n to the n')}?`,
+  title:'Root Test',
+  body:`Find ${M(r(mi('L'),mo('='),lim,`<mroot>${ab(an)}${mi('n')}</mroot>`),'L equals limit of the n-th root of absolute a n')}. The conclusions are the same as for the Ratio Test.`},
+ {name:'Comparison Tests',sub:'looks like a known series',
+  q:`Does the term look like a p-series or geometric series, for example a fraction built from powers of n?`,
+  title:'Comparison or Limit Comparison Test',
+  body:`Compare it with that p-series or geometric series. Both tests need positive terms. The Limit Comparison Test is usually easier when the term is a messy fraction.`},
+ {name:'Integral Test',sub:'last resort',q:null,
+  title:'Try the Integral Test',
+  body:`If ${M(r(an,mo('='),mi('f'),mo('('),mi('n'),mo(')')),'a n equals f of n')} with f positive, continuous and decreasing, then the series and ${M(r(`<msubsup><mo>∫</mo>${mn('1')}${mi('∞')}</msubsup>`,mi('f'),mo('('),mi('x'),mo(')'),mi('d'),mi('x')),'integral from 1 to infinity of f of x d x')} both converge or both diverge.`},
+];
+
+const P=[
+ {s:M(r(S(),fr(mi('n'),r(mn('2'),mi('n'),mo('+'),mn('1')))),'sum of n over 2 n plus 1'),at:0,
+  why:['The terms approach 1/2, which is not 0.'],end:'Diverges.'},
+ {s:M(r(S(),fr(r(sp(neg,mi('n')),mi('n')),r(mi('n'),mo('+'),mn('1')))),'sum of negative 1 to the n times n over n plus 1'),at:0,
+  why:['The terms keep jumping between values near 1 and −1, so the limit does not exist.'],end:'Diverges. (It alternates, but the divergence check comes first.)'},
+ {s:M(r(S(),mn('3'),sp(r(mo('('),fr(mn('2'),mn('5')),mo(')')),mi('n'))),'sum of 3 times 2 fifths to the n'),at:1,
+  why:['The terms go to 0, so the first test tells you nothing.','It is geometric with r = 2/5, and |r| < 1.'],end:'Converges. Its sum is (6/5)/(1 − 2/5) = 2, since the first term is 3 · 2/5 = 6/5.'},
+ {s:M(r(S(),fr(mn('1'),sp(mi('n'),r(mn('3'),mo('/'),mn('2'))))),'sum of 1 over n to the 3 halves'),at:1,
+  why:['The terms go to 0.','It is a p-series with p = 3/2 > 1.'],end:'Converges.'},
+ {s:M(r(S(),fr(sp(neg,r(mi('n'),mo('+'),mn('1'))),sqrt(mi('n')))),'sum of negative 1 to the n plus 1 over root n'),at:2,
+  why:['The terms go to 0.','The signs alternate, so it is neither geometric nor a p-series.','It alternates, with b n = 1/√n decreasing to 0.'],end:'Converges by the Alternating Series Test. Σ 1/√n is a p-series with p = 1/2, so the convergence is only conditional.'},
+ {s:M(r(S(),fr(sp(mn('10'),mi('n')),r(mi('n'),mo('!')))),'sum of 10 to the n over n factorial'),at:3,
+  why:['10ⁿ/n! goes to 0, because the factorial wins.','It is neither geometric nor a p-series.','Every term is positive.','There is a factorial, so use the Ratio Test: the ratio is 10/(n + 1).'],end:'L = 0 < 1, so it converges absolutely.'},
+ {s:M(r(S(),sp(r(mo('('),fr(mi('n'),r(mn('2'),mi('n'),mo('+'),mn('1'))),mo(')')),mi('n'))),'sum of n over 2 n plus 1, all to the n'),at:4,
+  why:['The terms go to 0.','It is neither geometric nor a p-series.','Every term is positive.','There are no factorials, and the base changes with n, so it is not cⁿ.','The whole term is raised to the n, so take the n-th root: n/(2n + 1) → 1/2.'],end:'L = 1/2 < 1, so it converges.'},
+ {s:M(r(S(),fr(mn('1'),r(sp(mi('n'),mn('2')),mo('+'),mn('5')))),'sum of 1 over n squared plus 5'),at:5,
+  why:['The terms go to 0.','It is close to a p-series, but not exactly one.','Every term is positive.','There are no factorials and no cⁿ.','It is not an n-th power.','It behaves like 1/n², and 1/(n² + 5) < 1/n².'],end:'Converges, by comparison with Σ 1/n² (p = 2).'},
+ {s:M(r(S('2'),fr(mn('1'),r(mi('n'),mo('&#8289;'),mi('ln'),mo('&#8289;'),mi('n')))),'sum from n equals 2 of 1 over n l n n'),at:6,
+  why:['The terms go to 0.','It is neither geometric nor a p-series.','Every term is positive.','There are no factorials and no cⁿ.','It is not an n-th power.','Comparing with Σ 1/n fails: the terms are smaller than 1/n, but Σ 1/n diverges, so that proves nothing.','f(x) = 1/(x ln x) is positive and decreasing, and its integral is ln(ln x), which goes to ∞.'],end:'Diverges by the Integral Test.'},
+];
+
+const $=id=>document.getElementById(id);
+let mode='explore',i=0,hit=-1,item=0,fb=null,order=[...P.keys()];
+const shuffle=()=>{for(let k=order.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[order[k],order[j]]=[order[j],order[k]]}};
+
+function ladder(){
+  $('ladder').innerHTML=steps.map((s,k)=>{
+    const c=k===hit?'hit':k<i||(hit>=0&&k<hit)?'no':k===i&&hit<0?'cur':'';
+    const state=c==='hit'?' (your answer: Yes)':c==='no'?' (No)':c==='cur'?' (current question)':'';
+    return `<li class="${c}"><span class="dot" aria-hidden="true">${k+1}</span><span>${s.name}<span class="sr" style="position:absolute;left:-9999px">${state}</span><small>${s.sub}</small></span></li>`}).join('');
+}
+function card(){
+  const p=P[order[item]],s=steps[i];
+  let h='';
+  if(mode==='practice')h+=`<div class="series"><span>Series ${item+1} of ${P.length}</span>${p.s}</div>`;
+  if(hit>=0){
+    const t=steps[hit];
+    h+=`<div class="result"><h2>${hit+1}. ${t.title}</h2><p>${t.body}</p>`;
+    if(mode==='practice')h+=`<p><strong>Why:</strong> ${p.why[hit]}</p><p><strong>Result:</strong> ${p.end}</p>`;
+    h+=`</div>`;
+  }else{
+    h+=`<p class="qnum">Question ${i+1} of 6</p><h2 class="q">${s.q}</h2>`;
+    h+=`<div class="btns"><button class="yes" id="bY">Yes</button><button class="no" id="bN">No</button></div>`;
+    if(mode==='explore'&&i>0)h+=`<p class="hint">You answered No above. ${steps[i-1].no||''}</p>`;
+  }
+  if(fb)h+=`<p class="fb ${fb.ok?'ok':'bad'}">${fb.t}</p>`;
+  h+=`<div class="nav"><button id="bBack"${i===0&&hit<0?' disabled':''}>Back</button><button id="bReset">Start over</button>${mode==='practice'?`<button id="bNext">Next series</button>`:''}</div>`;
+  $('card').innerHTML=h;
+  $('bY')?.addEventListener('click',()=>answer(true));
+  $('bN')?.addEventListener('click',()=>answer(false));
+  $('bBack').addEventListener('click',back);
+  $('bReset').addEventListener('click',()=>{i=0;hit=-1;fb=null;draw()});
+  $('bNext')?.addEventListener('click',()=>{item=(item+1)%P.length;if(item===0)shuffle();i=0;hit=-1;fb=null;draw()});
+}
+function answer(y){
+  if(mode==='explore'){if(y)hit=i;else{i++;if(i===6)hit=6}fb=null;return draw()}
+  const p=P[order[item]],right=y===(i===p.at);
+  if(!right){fb={ok:false,t:y?`Not this one. ${p.why[i]} So the answer is No.`:`Look again: the answer here is Yes. ${p.why[i]}`};return draw()}
+  fb={ok:true,t:y?'Right.':`Right: No. ${p.why[i]}`};
+  if(y)hit=i;else{i++;if(i===6)hit=6}
+  if(hit>=0)fb=null;
+  draw();
+}
+function back(){fb=null;if(hit>=0){if(hit===6){hit=-1;i=5}else hit=-1}else if(i>0)i--;draw()}
+function draw(){ladder();card()}
+function setMode(m){mode=m;$('mExplore').setAttribute('aria-pressed',m==='explore');$('mPractice').setAttribute('aria-pressed',m==='practice');if(m==='practice'){shuffle();item=0}i=0;hit=-1;fb=null;draw()}
+$('mExplore').addEventListener('click',()=>setMode('explore'));
+$('mPractice').addEventListener('click',()=>setMode('practice'));
+draw();
+}
+</script>
+</body>
+</html>
