@@ -7,7 +7,15 @@
   <atom:link href="https://rpennell-math.github.io/feed.xml" rel="self" type="application/rss+xml"/>
   <description>New articles and interactive demos from Ryan Pennell, Ivy Tech Bloomington.</description>
   <language>en-us</language>
-  <lastBuildDate>Thu, 03 Dec 2026 15:00:00 +0000</lastBuildDate>
+  <lastBuildDate>Wed, 09 Dec 2026 15:30:00 +0000</lastBuildDate>
+  <item>
+    <title>Can the Natural Log Be Written as a Power of n?</title>
+    <link>https://rpennell-math.github.io/tangents/ln-as-a-power.html</link>
+    <guid isPermaLink="true">https://rpennell-math.github.io/tangents/ln-as-a-power.html</guid>
+    <pubDate>Wed, 09 Dec 2026 15:30:00 +0000</pubDate>
+    <category>Tangents</category>
+    <description>Solving n^m = ln n gives an exponent m = ln(ln n)/ln n that depends on n, peaks at 1/e, and slowly sinks to zero. That’s the reason logs lose to powers in the p-test.</description>
+  </item>
   <item>
     <title>Which Series Test Do I Use?</title>
     <link>https://rpennell-math.github.io/demos/series-tests.html</link>
