@@ -1,0 +1,92 @@
+\documentclass[12pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+
+\begin{document}
+
+\begin{center}
+  {\Large Can the natural log be written as a power of $n$?}
+\end{center}
+
+\bigskip
+
+In Calc II we use this idea all the time with the $p$-test. A student sees something like $1/(\ln n)^5$ and wants to know which $p$-series it acts like. So I wanted to actually try it. Is there an exponent $m$ with
+\[
+  \frac{1}{\ln n} = \frac{1}{n^m}?
+\]
+That's the same as asking for $n^m = \ln n$. If $m$ turned out to be a constant, $\ln n$ would just be a power function. It isn't, but the way it fails is the interesting part.
+
+Take the natural log of both sides of $n^m = \ln n$ and you get $m \ln n = \ln(\ln n)$, so
+\[
+  m = \frac{\ln(\ln n)}{\ln n}, \qquad n > 1.
+\]
+We need $n > 1$ so that $\ln n$ is positive and $\ln(\ln n)$ makes sense. So you really can write
+\[
+  \ln n = n^{\ln(\ln n)/\ln n},
+\]
+but the exponent depends on $n$. That's the catch.
+
+Here's what $m$ looks like for a few values of $n$.
+
+\begin{center}
+\begin{tabular}{rrr}
+\toprule
+$n$ & $\ln n$ & $m$ \\
+\midrule
+$10$       & $2.3026$   & $0.3622$ \\
+$100$      & $4.6052$   & $0.3316$ \\
+$1000$     & $6.9078$   & $0.2798$ \\
+$10^6$     & $13.8155$  & $0.1901$ \\
+$10^{100}$ & $230.2585$ & $0.0236$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+It keeps getting smaller, but slowly. Even at $n = 10^{100}$ it's still about $0.02$.
+
+It's easier to see what's going on if you let $x = \ln n$. Then $m = \ln(x)/x$, which is a function most of us have graphed before. It's negative for $1 < n < e$, zero at $n = e$, and positive after that. It tops out at $1/e \approx 0.3679$ when $x = e$, which means $n = e^e \approx 15.15$. That's why the value at $n = 10$ is already so close to $0.37$. After that it heads down to zero, which you can check with L'H\^opital's rule:
+\[
+  \lim_{n \to \infty} \frac{\ln(\ln n)}{\ln n}
+  = \lim_{x \to \infty} \frac{\ln x}{x}
+  = \lim_{x \to \infty} \frac{1/x}{1}
+  = 0.
+\]
+
+Powers of the log work the same way. If $1/(\ln n)^k = 1/n^m$, then $n^m = (\ln n)^k$ and
+\[
+  m = \frac{k \ln(\ln n)}{\ln n}.
+\]
+The $k$ just comes along for the ride.
+
+For example, take $k = 5$, the one that started all this:
+\[
+  \frac{1}{(\ln n)^5} = \frac{1}{n^m}.
+\]
+Flip both sides to get $n^m = (\ln n)^5$. Take the log: $m \ln n = 5 \ln(\ln n)$. Divide by $\ln n$:
+\[
+  m = \frac{5 \ln(\ln n)}{\ln n}.
+\]
+At $n = 10$ this gives $m \approx 1.8111$. As a sanity check, $10^{1.8111} \approx 64.73$ and $(\ln 10)^5 \approx 64.73$. Good.
+
+Every value is five times what it was before.
+
+\begin{center}
+\begin{tabular}{rr}
+\toprule
+$n$ & $m$ for $(\ln n)^5$ \\
+\midrule
+$10$       & $1.8111$ \\
+$100$      & $1.6581$ \\
+$1000$     & $1.3989$ \\
+$10^6$     & $0.9503$ \\
+$10^{100}$ & $0.1181$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The 5 makes $m$ bigger, but it still goes to zero.
+
+That's really the whole point for the $p$-test. However big $k$ is, the exponent eventually drops below any positive $p$ you pick, so $(\ln n)^k$ ends up smaller than $n^p$. Logs lose to powers. We say that in class all the time, and this is one way to actually see it.
+
+\end{document}

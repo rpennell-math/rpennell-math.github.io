@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Can the Natural Log Be Written as a Power of n? · Tangents</title>
+<meta name="description" content="Solving n^m = ln n for m gives m = ln(ln n)/ln n, an exponent that depends on n and slowly goes to zero, which is why logs lose to powers in the p-test.">
+<script>
+MathJax = { tex: { inlineMath: [['$','$'], ['\\(','\\)']], macros: { arccot: '\\operatorname{arccot}', artanh: '\\operatorname{artanh}', Ai: '\\operatorname{Ai}', Bi: '\\operatorname{Bi}', Re: '\\operatorname{Re}' } } };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+<style>
+  :root { --ink:#1d2433; --muted:#5b6475; --line:#e3e6ec; --bg:#fafbfc; --accent:#006648; --card:#fff; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family: Georgia, "Times New Roman", serif; color:var(--ink); background:var(--bg); line-height:1.6; }
+  header { background:#006648; color:#fff; padding:2.6rem 1.25rem 2.2rem; }
+  .wrap { max-width:760px; margin:0 auto; }
+  .kicker { font-family:system-ui,sans-serif; letter-spacing:.08em; text-transform:uppercase; font-size:.85rem; opacity:.85; margin:0; }
+  .kicker a { color:#fff; text-decoration:none; }
+  header h1 { font-size:2.1rem; margin:.3rem 0 .2rem; font-weight:normal; }
+  header .sub { font-size:1.2rem; margin:0 0 .6rem; opacity:.92; }
+  header p { margin:.2rem 0; opacity:.9; }
+  .btns { margin-top:1.3rem; display:flex; gap:.75rem; flex-wrap:wrap; }
+  .btn { font-family:system-ui,sans-serif; display:inline-block; padding:.6rem 1.05rem; border-radius:6px; text-decoration:none; font-weight:600; font-size:.95rem; }
+  .btn.primary { background:#fff; color:#006648; }
+  .btn.ghost { border:1px solid rgba(255,255,255,.6); color:#fff; }
+  main { padding:2rem 1.25rem 3rem; font-size:1.07rem; }
+  h2 { font-weight:normal; font-size:1.45rem; margin:2.2rem 0 .6rem; border-bottom:1px solid var(--line); padding-bottom:.3rem; }
+  h3 { font-weight:normal; font-style:italic; font-size:1.15rem; margin:1.6rem 0 .4rem; }
+  .abstract { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:1rem 1.25rem; font-size:.98rem; }
+  .abstract .label { font-family:system-ui,sans-serif; font-size:.8rem; text-transform:uppercase; letter-spacing:.07em; color:var(--muted); display:block; margin-bottom:.3rem; font-weight:600; }
+  .env { background:var(--card); border:1px solid var(--line); border-left:4px solid var(--accent); border-radius:8px; padding:.9rem 1.2rem; margin:1.2rem 0; }
+  .env.plain { border-left-color:#c3c8d1; }
+  .env .label { font-family:system-ui,sans-serif; font-weight:700; font-size:.95rem; color:var(--accent); }
+  .env.plain .label { color:var(--muted); }
+  .proof { margin:.6rem 0 1.4rem 0; }
+  .proof > .label, .rem > .label { font-style:italic; }
+  .qed { float:right; }
+  .tablewrap { overflow-x:auto; }
+  table { border-collapse:collapse; margin:1.2rem auto .4rem; font-size:.98rem; background:var(--card); }
+  th, td { padding:.45rem .9rem; text-align:left; white-space:nowrap; }
+  thead th { border-top:1px solid var(--ink); border-bottom:1px solid var(--ink); font-weight:normal; }
+  tbody tr:last-child td { border-bottom:1px solid var(--ink); }
+  .caption { text-align:center; color:var(--muted); font-size:.92rem; margin-bottom:1.2rem; }
+  .refs { font-size:.95rem; padding-left:1.8rem; }
+  .refs li { margin-bottom:.45rem; overflow-wrap:anywhere; }
+  a { color:var(--accent); }
+  footer { text-align:center; color:var(--muted); font-size:.85rem; padding:0 1rem 2.5rem; font-family:system-ui,sans-serif; }
+  mjx-container[display="true"] { overflow-x:auto; overflow-y:hidden; }
+  mjx-container[display="true"] { overflow-x:auto; overflow-y:hidden; max-width:100%; }
+  .secnum { color:var(--muted); margin-right:.35rem; }
+  table.results { border-collapse:collapse; margin:1.4rem auto; font-variant-numeric:tabular-nums; font-size:.97rem; }
+  table.results th, table.results td { padding:.4rem .9rem; text-align:right; border-bottom:1px solid var(--line); }
+  table.results th:first-child, table.results td:first-child { text-align:left; }
+  table.results thead th { border-bottom:2px solid #1d2433; font-weight:600; }
+  table.results tr.exact td { border-top:2px solid #1d2433; font-weight:600; }
+  .fig { display:block; width:100%; max-width:420px; height:auto; margin:1.5rem auto; }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <p class="kicker"><a href="https://rpennell-math.github.io/">&larr; Home</a> · <a href="./">Tangents</a></p>
+    <h1>Can the natural log be written as a power of $n$?</h1>
+    <p>Ryan Pennell · Ivy Tech Community College, Bloomington, Indiana · December 2026</p>
+    <div class="btns">
+      <a class="btn primary" href="ln-as-a-power.pdf">PDF version</a>
+      <a class="btn ghost" href="ln-as-a-power.tex" download>LaTeX source</a>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+
+<p>In Calc II we use this idea all the time with the $p$-test. A student sees something like $1/(\ln n)^5$ and wants to know which $p$-series it acts like. So I wanted to actually try it. Is there an exponent $m$ with
+\[
+  \frac{1}{\ln n} = \frac{1}{n^m}?
+\]
+That&rsquo;s the same as asking for $n^m = \ln n$. If $m$ turned out to be a constant, $\ln n$ would just be a power function. It isn&rsquo;t, but the way it fails is the interesting part.</p>
+
+<p>Take the natural log of both sides of $n^m = \ln n$ and you get $m \ln n = \ln(\ln n)$, so
+\[
+  m = \frac{\ln(\ln n)}{\ln n}, \qquad n &gt; 1.
+\]
+We need $n &gt; 1$ so that $\ln n$ is positive and $\ln(\ln n)$ makes sense. So you really can write
+\[
+  \ln n = n^{\ln(\ln n)/\ln n},
+\]
+but the exponent depends on $n$. That&rsquo;s the catch.</p>
+
+<p>Here&rsquo;s what $m$ looks like for a few values of $n$.</p>
+
+<table class="results">
+<thead><tr><th>$n$</th><th>$\ln n$</th><th>$m$</th></tr></thead>
+<tbody>
+<tr><td>$10$</td><td>$2.3026$</td><td>$0.3622$</td></tr>
+<tr><td>$100$</td><td>$4.6052$</td><td>$0.3316$</td></tr>
+<tr><td>$1000$</td><td>$6.9078$</td><td>$0.2798$</td></tr>
+<tr><td>$10^6$</td><td>$13.8155$</td><td>$0.1901$</td></tr>
+<tr><td>$10^{100}$</td><td>$230.2585$</td><td>$0.0236$</td></tr>
+</tbody>
+</table>
+
+<p>It keeps getting smaller, but slowly. Even at $n = 10^{100}$ it&rsquo;s still about $0.02$.</p>
+
+<p>It&rsquo;s easier to see what&rsquo;s going on if you let $x = \ln n$. Then $m = \ln(x)/x$, which is a function most of us have graphed before. It&rsquo;s negative for $1 &lt; n &lt; e$, zero at $n = e$, and positive after that. It tops out at $1/e \approx 0.3679$ when $x = e$, which means $n = e^e \approx 15.15$. That&rsquo;s why the value at $n = 10$ is already so close to $0.37$. After that it heads down to zero, which you can check with L&rsquo;H&ocirc;pital&rsquo;s rule:
+\[
+  \lim_{n \to \infty} \frac{\ln(\ln n)}{\ln n}
+  = \lim_{x \to \infty} \frac{\ln x}{x}
+  = \lim_{x \to \infty} \frac{1/x}{1}
+  = 0.
+\]</p>
+
+<p>Powers of the log work the same way. If $1/(\ln n)^k = 1/n^m$, then $n^m = (\ln n)^k$ and
+\[
+  m = \frac{k \ln(\ln n)}{\ln n}.
+\]
+The $k$ just comes along for the ride.</p>
+
+<p>For example, take $k = 5$, the one that started all this:
+\[
+  \frac{1}{(\ln n)^5} = \frac{1}{n^m}.
+\]
+Flip both sides to get $n^m = (\ln n)^5$. Take the log: $m \ln n = 5 \ln(\ln n)$. Divide by $\ln n$:
+\[
+  m = \frac{5 \ln(\ln n)}{\ln n}.
+\]
+At $n = 10$ this gives $m \approx 1.8111$. As a sanity check, $10^{1.8111} \approx 64.73$ and $(\ln 10)^5 \approx 64.73$. Good.</p>
+
+<p>Every value is five times what it was before.</p>
+
+<table class="results">
+<thead><tr><th>$n$</th><th>$m$ for $(\ln n)^5$</th></tr></thead>
+<tbody>
+<tr><td>$10$</td><td>$1.8111$</td></tr>
+<tr><td>$100$</td><td>$1.6581$</td></tr>
+<tr><td>$1000$</td><td>$1.3989$</td></tr>
+<tr><td>$10^6$</td><td>$0.9503$</td></tr>
+<tr><td>$10^{100}$</td><td>$0.1181$</td></tr>
+</tbody>
+</table>
+
+<p>The 5 makes $m$ bigger, but it still goes to zero.</p>
+
+<p>That&rsquo;s really the whole point for the $p$-test. However big $k$ is, the exponent eventually drops below any positive $p$ you pick, so $(\ln n)^k$ ends up smaller than $n^p$. Logs lose to powers. We say that in class all the time, and this is one way to actually see it.</p>
+
+</main>
+<footer><a href="./">More from Tangents</a> · Ryan Pennell, Ivy Tech Bloomington</footer>
+</body>
+</html>
