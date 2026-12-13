@@ -1,0 +1,432 @@
+\documentclass[11pt]{amsart}
+\usepackage{amssymb,amsmath,amsthm}
+\usepackage[margin=1.15in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xurl}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{example}[theorem]{Example}
+
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Qbar}{\overline{\mathbb{Q}}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\trdeg}{\operatorname{trdeg}}
+
+\title[The power tower of $\pi$ and Schanuel's conjecture]
+      {A note on the power tower of $\pi$ and Schanuel's conjecture}
+\author{Ryan Pennell}
+\address{Department of Mathematics, Ivy Tech Community College,
+Bloomington, Indiana, USA}
+% \email{}
+\date{December 2026}
+\subjclass[2020]{Primary 11J81; Secondary 11J85}
+\keywords{Schanuel's conjecture, power towers, tetration, algebraic
+independence, transcendence of $\pi^\pi$}
+
+\begin{document}
+
+\begin{abstract}
+Let $t_0=\pi$ and $t_{n+1}=\pi^{t_n}$, so the sequence begins
+$\pi,\ \pi^\pi,\ \pi^{\pi^\pi},\dots$. Assuming Schanuel's conjecture,
+we show that for every $n\ge 0$ the $n+2$ numbers
+$\pi,\log\pi,t_1,\dots,t_n$ are algebraically independent over $\Q$.
+In particular every term after $\pi$ is transcendental, and
+$\pi^{\pi^{\pi^\pi}}$ is not an integer. This is the kind of
+consequence of Schanuel's conjecture that experts regard as folklore,
+and its first case, as well as the transcendence of $\pi^\pi$, is
+already in the literature. Our aim is
+modest: to write down a short, complete proof for the whole tower, and
+to explain why the base $\pi$ works when a general transcendental base
+does not. We also note that a proof of Schanuel's conjecture,
+together with a Lean formalization, was recently posted; if it holds, everything here becomes unconditional.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+Is $\pi^{\pi^{\pi^\pi}}$ an integer? As far as anyone can prove, it
+might be. The number $\pi^\pi$ is about $36.46$, the next term
+$\pi^{\pi^\pi}$ is about $1.34\times 10^{18}$, and so
+$\pi^{\pi^{\pi^\pi}}$ has roughly $6.7\times 10^{17}$ digits before
+the decimal point. Deciding numerically whether its fractional part is
+zero would take far more digits of $\pi$ than anyone has computed, or
+is likely to compute.
+
+The theory does not do much better. It is not known that $\pi^\pi$ is
+irrational. The unconditional results about numbers of this shape are
+Gelfond's theorem that $e^\pi=(-1)^{-i}$ is transcendental
+\cite{Gelfond1929}, the Gelfond--Schneider theorem
+\cite{Gelfond1934,Schneider1935}, Baker's theorem on linear forms in
+logarithms \cite{Baker1966}, and Nesterenko's theorem that $\pi$ and
+$e^\pi$ are algebraically independent \cite{Nesterenko1996}. All of
+these need an algebraic number somewhere, as a base or an exponent.
+In $\pi^\pi$ both are transcendental, and none of them applies.
+
+Schanuel's conjecture (Conjecture~\ref{conj:S} below) changes the
+picture completely. Lang, who first put it in print, observed that it
+would imply most of the algebraic independence statements one expects
+for values of the exponential and logarithm \cite[pp.~30--31]{Lang1966}.
+Kirby later made this precise: Schanuel's conjecture decides every
+particular transcendence question about numbers built up from $\Q$ by
+field operations, roots, exponentials and logarithms
+\cite[Thm.~9.2]{Kirby2013}. So for the tower of $\pi$ the question is
+not \emph{whether} Schanuel's conjecture settles things, but what
+exactly it gives and how short the argument is. It turns out to be
+very short.
+
+Define
+\[
+  t_0=\pi,\qquad t_{n+1}=\pi^{t_n}=\exp(t_n\log\pi)\quad(n\ge 0),
+\]
+where $\log\pi$ is the real logarithm. Since $\pi>1$, induction gives
+$t_n>1$ for all $n$, and every $t_n$ is real.
+
+\begin{theorem}\label{thm:main}
+Assume Schanuel's conjecture. For every $n\ge 0$, the $n+2$ numbers
+\[
+  \pi,\ \log\pi,\ t_1,\ t_2,\ \dots,\ t_n
+\]
+are algebraically independent over $\Q$.
+\end{theorem}
+
+\subsection*{Relation to earlier work}
+None of this is surprising, and we make no claim that the theorem is
+new. The case $n=0$, that $\pi$ and $\log\pi$ are algebraically
+independent, is a known consequence of Schanuel's conjecture; it is
+contained in Corollary~3 of Cheng et al.~\cite{CDHHKMMMW}. The
+transcendence of $\pi^\pi$, which is part of the case $n=1$, appears
+in Ribenboim's list of seventeen numbers that are algebraically
+independent under Schanuel's conjecture \cite[p.~326]{Ribenboim2000}.
+Marques and Sondow proved, under an a priori weaker hypothesis, that
+$P(\pi)^{Q(\pi)}$ is transcendental for nonconstant polynomials $P,Q$
+with algebraic coefficients \cite[Thm.~2]{MarquesSondow2012}; see also
+\cite{TrojovskaTrojovsky2021}. Their proof uses the same device we use
+below, which is to feed $i\pi$, whose exponential is $-1$, into
+Schanuel's conjecture. For the tower of $e$, the algebraic
+independence of $e,e^e,e^{e^e},\dots$ is Corollary~4 of
+\cite{CDHHKMMMW} (see also \cite{MarquesSondow2010}), and Marques and
+Sondow treat towers of $e^\omega$ and of algebraic numbers in
+\cite[Thm.~1]{MarquesSondow2012}.
+
+We have not found the full statement of Theorem~\ref{thm:main}
+written down anywhere, though we would not be surprised if it is.
+The point of this note is to have a short, complete, citable proof.
+It grew out of the author's work on rational terms in power towers of
+transcendental numbers \cite{Pennell}, where the question of which
+bases allow rational terms comes up naturally (see
+Section~\ref{sec:why-pi}).
+
+\section{Schanuel's conjecture}
+
+\begin{conjecture}[Schanuel]\label{conj:S}
+If $z_1,\dots,z_m\in\C$ are linearly independent over $\Q$, then
+\[
+  \trdeg_\Q \Q(z_1,\dots,z_m,e^{z_1},\dots,e^{z_m})\ \ge\ m.
+\]
+\end{conjecture}
+
+Schanuel formulated the conjecture in the 1960s, and it first
+appeared in Lang's book \cite[pp.~30--31]{Lang1966}; see also
+\cite[Conj.~3.1]{Waldschmidt2004}. Very little of it is known. The
+case $m=1$ is the Hermite--Lindemann theorem, and Nesterenko's theorem
+\cite{Nesterenko1996} is exactly the instance
+$(z_1,z_2)=(i\pi,\pi)$. Ax proved the analogue for power series and
+differential fields \cite{Ax1971}, and Macintyre and Wilkie showed
+that the real case of the conjecture implies that the first-order
+theory of the real exponential field is decidable
+\cite{MacintyreWilkie1996}. For surveys see
+\cite[\S3]{Waldschmidt2004} and \cite{Kirby2018}.
+
+We will use one elementary fact about transcendence degree.
+
+\begin{lemma}\label{lem:count}
+Let $\beta$ be algebraic over $\Q$ and let $x_1,\dots,x_N\in\C$. Then
+\[
+  \trdeg_\Q\Q(\beta,x_1,\dots,x_N)\le N,
+\]
+with equality if and only if $x_1,\dots,x_N$ are algebraically
+independent over $\Q$.
+\end{lemma}
+
+\begin{proof}
+Adjoining the algebraic number $\beta$ does not change transcendence
+degree, so the left side equals $\trdeg_\Q\Q(x_1,\dots,x_N)$. Any
+generating set of a finitely generated field extension contains a
+transcendence basis, so this degree is at most $N$, with equality
+exactly when the whole set $\{x_1,\dots,x_N\}$ is a transcendence
+basis, that is, when the $x_j$ are algebraically independent.
+\end{proof}
+
+\section{Proof of Theorem~\ref{thm:main}}
+
+We argue by induction on $n$. The idea at each step is to choose
+$n+2$ arguments for Schanuel's conjecture whose exponentials are $-1$
+together with the numbers we care about, in such a way that nothing
+else new enters the field.
+
+\medskip\noindent\emph{The case $n=0$.} Apply
+Conjecture~\ref{conj:S} to $z_1=i\pi$ and $z_2=\log\pi$. These are
+linearly independent over $\Q$. Indeed, if $a\,i\pi+b\log\pi=0$ with
+$a,b\in\Q$, then taking imaginary parts gives $a\pi=0$, so $a=0$, and
+then $b=0$ because $\log\pi\neq 0$. Their exponentials are $-1$ and
+$\pi$. Hence
+\[
+ 2\ \le\ \trdeg_\Q\Q(i\pi,\log\pi,-1,\pi)
+   \ =\ \trdeg_\Q \Q(i,\pi,\log\pi)\ \le\ 2,
+\]
+using Lemma~\ref{lem:count} with $\beta=i$. Equality holds, so $\pi$
+and $\log\pi$ are algebraically independent.
+
+\medskip\noindent\emph{The inductive step.} Let $n\ge 1$ and suppose
+that $\pi,\log\pi,t_1,\dots,t_{n-1}$ are algebraically independent
+over $\Q$. Consider the $n+2$ numbers
+\[
+  z_0=i\pi,\qquad z_1=\log\pi,\qquad
+  z_{k+2}=t_k\log\pi\quad(0\le k\le n-1).
+\]
+Their exponentials are
+\[
+  e^{z_0}=-1,\qquad e^{z_1}=\pi,\qquad e^{z_{k+2}}=\pi^{t_k}=t_{k+1}
+  \quad(0\le k\le n-1),
+\]
+that is, $-1,\pi,t_1,\dots,t_n$.
+
+\emph{Linear independence.} Suppose
+\[
+  a\,i\pi+b\log\pi+\sum_{k=0}^{n-1}c_k\,t_k\log\pi=0,
+  \qquad a,b,c_0,\dots,c_{n-1}\in\Q .
+\]
+Every term except $a\,i\pi$ is real, so taking imaginary parts gives
+$a\pi=0$, hence $a=0$. Dividing what remains by $\log\pi\neq 0$ gives
+\[
+  b+c_0\pi+c_1t_1+\dots+c_{n-1}t_{n-1}=0 .
+\]
+So the polynomial
+\[
+  b+c_0X_0+c_1X_1+\dots+c_{n-1}X_{n-1}\in\Q[X_0,\dots,X_{n-1}]
+\]
+vanishes at $(\pi,t_1,\dots,t_{n-1})$. These numbers are
+algebraically independent by the induction hypothesis, so the
+polynomial is zero, which means $b=c_0=\dots=c_{n-1}=0$.
+
+\emph{Counting.} By Conjecture~\ref{conj:S},
+\[
+ n+2\ \le\ \trdeg_\Q
+ \Q\bigl(i\pi,\log\pi,t_0\log\pi,\dots,t_{n-1}\log\pi,\,
+ -1,\pi,t_1,\dots,t_n\bigr).
+\]
+Each argument $z_j$ is a product of some of the numbers
+$i,\pi,\log\pi,t_1,\dots,t_{n-1}$, so this field equals
+$\Q(i,\pi,\log\pi,t_1,\dots,t_n)$. By Lemma~\ref{lem:count} its
+transcendence degree is at most $n+2$, with equality only if
+$\pi,\log\pi,t_1,\dots,t_n$ are algebraically independent. Equality
+does hold, and this completes the induction. \qed
+
+\begin{remark}
+The count has no slack at all. There are $n+2$ arguments, and the
+field they generate together with their exponentials needs only $n+2$
+transcendental generators. The argument $i\pi$ is what makes this
+work: it adds nothing new to the field (it is algebraic over
+$\Q(\pi)$), and its exponential $-1$ adds nothing either, yet it
+counts as one more argument. Without it we would be one short, which
+is exactly the situation in Section~\ref{sec:why-pi}.
+\end{remark}
+
+\section{Consequences}
+
+\begin{corollary}\label{cor:main}
+Assume Schanuel's conjecture. Then:
+\begin{enumerate}
+\item Every $t_n$ with $n\ge 1$ is transcendental. In particular no
+term of the tower is rational or algebraic, $\pi^\pi$ is irrational,
+and $\pi^{\pi^{\pi^\pi}}$ is not an integer.
+\item For each $n\ge 1$, the number $t_n$ is transcendental over
+$\Q(\pi,\log\pi,t_1,\dots,t_{n-1})$. For example,
+$\pi^{\pi^\pi}\neq R(\pi,\pi^\pi)$ for every rational function $R$
+with algebraic coefficients.
+\item No two distinct terms of the tower satisfy a nontrivial
+polynomial relation with algebraic coefficients. In particular, for
+$m\neq n$ none of $t_m/t_n$, $t_m-t_n$, $t_mt_n$ is algebraic.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+Each statement follows from Theorem~\ref{thm:main} applied with $n$
+large enough. For~(1), any member of an algebraically independent set
+is transcendental. For~(2), an algebraic dependence of $t_n$ over the
+field generated by the earlier numbers is an algebraic relation among
+$\pi,\log\pi,t_1,\dots,t_n$. For~(3), note that numbers algebraically
+independent over $\Q$ are also algebraically independent over
+$\Qbar$, since $\Qbar$ is algebraic over $\Q$; a relation such as
+$t_m-\gamma t_n=0$ with $\gamma$ algebraic is then impossible.
+\end{proof}
+
+\section{Why the base \texorpdfstring{$\pi$}{pi} matters}\label{sec:why-pi}
+
+The proof used a property of $\pi$ that a general transcendental base
+does not have: $i\pi$ is a logarithm of the algebraic number $-1$, and
+it is algebraic over $\Q(\pi)$. For a general base $\alpha>1$ with
+tower $t_0=\alpha$, $t_{k+1}=\alpha^{t_k}$, the natural arguments are
+\[
+  \log\alpha,\ t_0\log\alpha,\ \dots,\ t_{n-1}\log\alpha .
+\]
+That is $n+1$ numbers, but together with their exponentials they
+generate a field over the $n+2$ numbers $\alpha,\log\alpha,t_1,\dots,t_n$.
+Schanuel's conjecture then promises transcendence degree only $n+1$,
+which leaves room for one algebraic relation.
+
+That room really is used, and it can land on a term of the tower.
+
+\begin{example}
+Let $\alpha\approx 1.5596$ be the real number with $\alpha^\alpha=2$.
+Then $\alpha$ is irrational: if $\alpha=p/q$ in lowest terms with
+$q>1$ (note $1<\alpha<2$), then $p^p=2^q q^p$, and any prime factor
+of $q$ divides $p^p$ and hence $p$, which is impossible. If $\alpha$
+were algebraic, the Gelfond--Schneider theorem would make $\alpha^\alpha$
+transcendental. So $\alpha$ is transcendental (compare
+\cite{SondowMarques2010}). Yet its tower begins
+\[
+  \alpha,\qquad \alpha^\alpha=2,\qquad \alpha^2,\qquad \dots,
+\]
+so its second term is an integer.
+\end{example}
+
+So transcendence of the base by itself says nothing about the later
+terms. For $\pi$, Euler's relation $e^{i\pi}=-1$ supplies the missing
+argument. The general question of which transcendental bases can have
+rational terms, and in particular consecutive rational terms, is taken
+up in \cite{Pennell}.
+
+\section{A remark on the status of Schanuel's conjecture}
+
+On December~12, 2026, OpenAI posted a manuscript titled
+\emph{Schanuel's conjecture} \cite{OpenAISchanuel} to its public
+mathematics repository, along with companion papers (in particular
+\cite{OpenAIMonodromy}, on which the argument depends).
+The manuscript claims a proof of Conjecture~\ref{conj:S}, by way of
+an equivalent statement about the differentials
+$dz-d(e^z)/e^z$, and derives among other things the algebraic
+independence of $e,\pi,\log\pi,e^\pi,\pi^e$.
+
+The repository also contains a Lean~4 formalization
+\cite{OpenAILean}. Its theorem
+\path{OAI.NumberTheory.Transcendence.schanuel}
+states Conjecture~\ref{conj:S} in Mathlib's language, and the
+repository's formalization catalogue lists it as checked against a
+separately written statement of the conjecture (adapted from the
+Formal Conjectures project), with only Lean's standard axioms allowed.
+We have not built the formalization ourselves, and at the time of
+writing the written argument has not been independently reviewed.
+Nothing in this note depends on it. If the proof is correct, then
+Theorem~\ref{thm:main} and Corollary~\ref{cor:main} hold
+unconditionally. In particular $\pi^\pi$ would be irrational, and we
+would finally know that $\pi^{\pi^{\pi^\pi}}$ is not an integer.
+
+\begin{thebibliography}{99}
+
+\bibitem{Ax1971}
+J.~Ax, \emph{On Schanuel's conjectures}, Ann.\ of Math.\ (2)
+\textbf{93} (1971), 252--268.
+
+\bibitem{Baker1966}
+A.~Baker, \emph{Linear forms in the logarithms of algebraic numbers.
+I}, Mathematika \textbf{13} (1966), 204--216.
+
+\bibitem{CDHHKMMMW}
+C.~Cheng, B.~Dietel, M.~Herblot, J.~Huang, H.~Krieger, D.~Marques,
+J.~Mason, M.~Mereb, and S.~R.~Wilson, \emph{Some consequences of
+Schanuel's conjecture}, J.\ Number Theory \textbf{129} (2009),
+1464--1467; arXiv:0804.3550.
+
+\bibitem{Gelfond1929}
+A.~O.~Gelfond, \emph{Sur les nombres transcendants}, C.\ R.\ Acad.\
+Sci.\ Paris \textbf{189} (1929), 1224--1226.
+
+\bibitem{Gelfond1934}
+A.~O.~Gelfond, \emph{Sur le septi\`eme probl\`eme de Hilbert}, Izv.\
+Akad.\ Nauk SSSR \textbf{7} (1934), 623--634.
+
+\bibitem{Kirby2013}
+J.~Kirby, \emph{Finitely presented exponential fields}, Algebra
+Number Theory \textbf{7} (2013), no.~4, 943--980.
+
+\bibitem{Kirby2018}
+J.~Kirby, \emph{Variants of Schanuel's conjecture}, preprint,
+arXiv:1801.08765.
+
+\bibitem{Lang1966}
+S.~Lang, \emph{Introduction to Transcendental Numbers},
+Addison-Wesley, Reading, MA, 1966.
+
+\bibitem{MacintyreWilkie1996}
+A.~Macintyre and A.~J.~Wilkie, \emph{On the decidability of the real
+exponential field}, in: P.~Odifreddi (ed.), \emph{Kreiseliana: About
+and Around Georg Kreisel}, A K Peters, Wellesley, MA, 1996, 441--467.
+
+\bibitem{MarquesSondow2010}
+D.~Marques and J.~Sondow, \emph{Schanuel's conjecture and algebraic
+powers $z^w$ and $w^z$ with $z$ and $w$ transcendental}, East-West
+J.\ Math.\ \textbf{12} (2010), no.~1, 75--84; arXiv:1010.6216.
+
+\bibitem{MarquesSondow2012}
+D.~Marques and J.~Sondow, \emph{The Schanuel subset conjecture implies
+Gelfond's power tower conjecture}, preprint, arXiv:1212.6931.
+
+\bibitem{Nesterenko1996}
+Yu.~V.~Nesterenko, \emph{Modular functions and transcendence
+questions}, Sb.\ Math.\ \textbf{187} (1996), no.~9, 1319--1348.
+
+\bibitem{OpenAISchanuel}
+OpenAI, \emph{Schanuel's conjecture}, OpenAI Math Release preprint
+OAI:Schanuels-conjecture-December-11-2026 (manuscript dated
+December~9, 2026), posted December~12, 2026; not independently
+reviewed. \url{https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/Schanuels-conjecture-December-11-2026/paper.pdf}
+
+\bibitem{OpenAIMonodromy}
+OpenAI, \emph{Monodromy and algebraic relations among periods},
+OpenAI Math Release preprint
+OAI:Monodromy-and-algebraic-relations-among-periods-December-11-2026,
+2026. \url{https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/Monodromy-and-algebraic-relations-among-periods-December-11-2026/paper.pdf}
+
+\bibitem{OpenAILean}
+OpenAI, \emph{Lean formalization of Schanuel's conjecture}, file
+\path{lean/OAI/NumberTheory/Transcendence/Schanuel.lean} in the OpenAI
+Math Release repository, December 2026.
+\url{https://github.com/openai/math/tree/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/Transcendence}
+
+\bibitem{Pennell}
+R.~Pennell, \emph{Consecutive rational terms in power towers of
+transcendental numbers}, in preparation.
+
+\bibitem{Ribenboim2000}
+P.~Ribenboim, \emph{My Numbers, My Friends: Popular Lectures on
+Number Theory}, Springer-Verlag, New York, 2000.
+
+\bibitem{Schneider1935}
+Th.~Schneider, \emph{Transzendenzuntersuchungen periodischer
+Funktionen. I. Transzendenz von Potenzen}, J.\ Reine Angew.\ Math.\
+\textbf{172} (1935), 65--69.
+
+\bibitem{SondowMarques2010}
+J.~Sondow and D.~Marques, \emph{Algebraic and transcendental solutions
+of some exponential equations}, Ann.\ Math.\ Inform.\ \textbf{37}
+(2010), 151--164; arXiv:1108.6096.
+
+\bibitem{TrojovskaTrojovsky2021}
+E.~Trojovsk\'a and P.~Trojovsk\'y, \emph{Schanuel's conjecture and the
+transcendence of power towers}, Mathematics \textbf{9} (2021), no.~7,
+717.
+
+\bibitem{Waldschmidt2004}
+M.~Waldschmidt, \emph{Open Diophantine problems}, Mosc.\ Math.\ J.\
+\textbf{4} (2004), no.~1, 245--305.
+
+\end{thebibliography}
+\end{document}
