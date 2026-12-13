@@ -7,7 +7,15 @@
   <atom:link href="https://rpennell-math.github.io/feed.xml" rel="self" type="application/rss+xml"/>
   <description>New articles and interactive demos from Ryan Pennell, Ivy Tech Bloomington.</description>
   <language>en-us</language>
-  <lastBuildDate>Wed, 09 Dec 2026 15:30:00 +0000</lastBuildDate>
+  <lastBuildDate>Sun, 13 Dec 2026 13:00:00 +0000</lastBuildDate>
+  <item>
+    <title>A Note on the Power Tower of π and Schanuel’s Conjecture</title>
+    <link>https://rpennell-math.github.io/tangents/pi-tower-schanuel.html</link>
+    <guid isPermaLink="true">https://rpennell-math.github.io/tangents/pi-tower-schanuel.html</guid>
+    <pubDate>Sun, 13 Dec 2026 13:00:00 +0000</pubDate>
+    <category>Tangents</category>
+    <description>Assuming Schanuel’s conjecture, π, log π, π^π, π^π^π, … are algebraically independent, so every term after π is transcendental. A short complete proof, why the base π matters, and a note on the December 2026 claimed proof of Schanuel’s conjecture.</description>
+  </item>
   <item>
     <title>Can the Natural Log Be Written as a Power of n?</title>
     <link>https://rpennell-math.github.io/tangents/ln-as-a-power.html</link>
