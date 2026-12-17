@@ -7,7 +7,15 @@
   <atom:link href="https://rpennell-math.github.io/feed.xml" rel="self" type="application/rss+xml"/>
   <description>New articles and interactive demos from Ryan Pennell, Ivy Tech Bloomington.</description>
   <language>en-us</language>
-  <lastBuildDate>Sun, 13 Dec 2026 13:00:00 +0000</lastBuildDate>
+  <lastBuildDate>Thu, 17 Dec 2026 17:30:00 +0000</lastBuildDate>
+  <item>
+    <title>ELIZA: Build and Talk to the First Chatbot</title>
+    <link>https://rpennell-math.github.io/tangents/eliza.html</link>
+    <guid isPermaLink="true">https://rpennell-math.github.io/tangents/eliza.html</guid>
+    <pubDate>Thu, 17 Dec 2026 17:30:00 +0000</pubDate>
+    <category>Tangents</category>
+    <description>In 1966 a program with no understanding at all convinced people it was listening. Chat with a working re-creation and watch every step: keywords chosen by argmax, a pronoun-swapping function, replies rotated mod n, and a turn schedule from the Chinese Remainder Theorem. Plus how ELIZA was built, lost, and found again.</description>
+  </item>
   <item>
     <title>A Note on the Power Tower of π and Schanuel’s Conjecture</title>
     <link>https://rpennell-math.github.io/tangents/pi-tower-schanuel.html</link>

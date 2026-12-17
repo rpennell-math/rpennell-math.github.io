@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ELIZA, the First Chatbot · Tangents</title>
+<meta name="description" content="Chat with a working re-creation of ELIZA, the 1966 chatbot, and watch every step: keyword ranking by argmax, a pronoun-swapping function, templates rotated mod n, a memory queue, and the history of how it fooled people.">
+<link rel="alternate" type="application/rss+xml" title="Ryan Pennell · Tangents &amp; Demos" href="https://rpennell-math.github.io/feed.xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#006648,#03331f);--card:light-dark(#fbfaf6,#14181a);--ink:light-dark(#1a1d1e,#e9ece9);--soft:light-dark(#5d6669,#9aa6a8);--line:light-dark(#dcdcd4,#2a3235);--me:light-dark(#006648,#2d7a5a);--acc:#f26b4f;--hl:light-dark(#fde6dd,#3a231d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-weight:700;line-height:1.05;margin:0}
+button,input{font:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{max-width:1240px;margin:0 auto;padding:28px 16px 18px;color:#fff}
+header h1{font-size:clamp(32px,6vw,52px)}
+header p{margin:8px 0 0;max-width:62ch;color:#d6eee2}
+.kicker{margin:0 0 6px!important;font:600 13px system-ui,sans-serif!important;letter-spacing:.06em;text-transform:uppercase}
+.kicker a{color:#fff;text-decoration:none}
+.foot{text-align:center;color:#d6eee2;font:14px system-ui,sans-serif;padding:0 16px 32px}
+.foot a{color:#fff}
+main{max-width:1240px;margin:0 auto;padding:0 16px 40px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+#chat{display:flex;flex-direction:column;height:min(72vh,640px)}
+#log{flex:1;overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:10px;font-family:"IBM Plex Mono",monospace;font-size:15px}
+.m{max-width:85%;padding:9px 13px;border-radius:12px;white-space:pre-wrap;overflow-wrap:anywhere}
+.bot{align-self:flex-start;background:var(--hl);border-bottom-left-radius:3px}
+.you{align-self:flex-end;background:var(--me);color:#fff;border-bottom-right-radius:3px}
+.m small{display:block;font:600 12px "IBM Plex Sans",sans-serif;color:var(--soft);margin-bottom:2px}
+.you small{color:#d6eee2}
+form{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}
+form input{flex:1;font-size:16px;padding:11px 13px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--ink)}
+.b{min-height:44px;padding:0 16px;border:0;border-radius:10px;background:var(--acc);color:#fff;font-weight:600;cursor:pointer}
+.b.ghost{background:transparent;color:var(--soft);border:1px solid var(--line)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;padding:0 12px 12px}
+.chips button{min-height:36px;padding:4px 10px;border:1px solid var(--line);border-radius:18px;background:transparent;color:var(--ink);font-size:13px;cursor:pointer}
+</style>
+<header>
+<p class="kicker"><a href="https://rpennell-math.github.io/">&larr; Home</a> · <a href="./">Tangents</a></p>
+<h1>Talk to ELIZA</h1>
+<p>A rule-based chatbot built the way Joseph Weizenbaum built it in 1966. It doesn't understand anything. It finds a keyword, matches a pattern, swaps the pronouns, and drops your words into a stock reply.</p>
+</header>
+<main>
+<section class="card" id="chat" aria-label="Chat">
+<div id="log" aria-live="polite"></div>
+<div class="chips" id="chips"></div>
+<form id="f">
+<input id="q" autocomplete="off" placeholder="Say something to ELIZA…" aria-label="Your message">
+<button class="b" type="submit">Send</button>
+<button class="b ghost" type="button" id="reset" aria-label="Start over">Reset</button>
+</form>
+</section>
+
+<style>
+#how{padding:20px}
+#how h2{font-size:24px;margin-bottom:4px}
+#how>p{margin:0 0 14px;color:var(--soft);font-size:15px}
+ol.steps{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.steps li{border-left:4px solid var(--line);padding:4px 0 4px 12px}
+.steps li.on{border-color:var(--acc)}
+.steps b{display:block;font-size:14px}
+.steps code{font:14px/1.45 "IBM Plex Mono",monospace;overflow-wrap:anywhere;color:var(--ink)}
+.steps .n{color:var(--soft);font-size:14px}
+.math{display:block;margin-top:4px;padding:5px 9px;border-radius:7px;background:light-dark(#e6f2ec,#11372a);font:14px/1.5 "IBM Plex Mono",monospace;overflow-wrap:anywhere}
+.math i{font-family:"IBM Plex Sans",sans-serif;font-style:normal;color:var(--soft)}
+mark{background:var(--hl);color:inherit;padding:0 2px;border-radius:3px}
+details{margin-top:16px;font-size:15px}
+summary{cursor:pointer;font-weight:600;min-height:32px}
+</style>
+<div class="side">
+<aside class="card" id="how" aria-label="How ELIZA chose its reply">
+<h2>How it picked that reply</h2>
+<p>Updated every time ELIZA answers.</p>
+<ol class="steps" id="steps"><li class="n">Send a message to see the steps.</li></ol>
+<details>
+<summary>What makes this a "program"?</summary>
+<p>The whole bot is a list of rules. Each rule has a keyword, a rank, and patterns. A pattern like <code>.* i feel (.*)</code> grabs everything after "i feel". ELIZA then swaps I↔you and my↔your in that fragment and inserts it into a template like "I wonder, do you often feel $1?". If nothing matches, it falls back on something it saved earlier about "your …", or on a stock prompt like "Please go on."</p>
+<p>To make it smarter, you just add rules. There's no learning involved, and that's the big difference from modern AI.</p>
+</details>
+</aside>
+<style>
+.side{display:grid;gap:20px}
+#mem{padding:20px}
+#mem h2{font-size:24px;margin-bottom:4px}
+#mem>p{margin:0 0 14px;color:var(--soft);font-size:15px}
+.vars{display:grid;gap:12px}
+.var{border-top:1px solid var(--line);padding-top:10px}
+.var h3{margin:0;font:600 14px "IBM Plex Sans",sans-serif;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.var h3 code{font:600 13px "IBM Plex Mono",monospace;color:var(--acc)}
+.var .why{margin:2px 0 6px;color:var(--soft);font-size:14px}
+.val{font:14px/1.5 "IBM Plex Mono",monospace;overflow-wrap:anywhere}
+.val ul{margin:0;padding-left:18px}
+.chip{display:inline-block;background:var(--hl);border-radius:6px;padding:1px 7px;margin:0 4px 4px 0}
+.empty{color:var(--soft);font-style:italic}
+pre{background:var(--hl);border-radius:8px;padding:10px;font:12.5px/1.45 "IBM Plex Mono",monospace;max-height:320px;overflow:auto;margin:8px 0 0}
+</style>
+<aside class="card" id="mem" aria-label="What ELIZA has stored">
+<h2>What ELIZA has stored</h2>
+<p>Every variable the program keeps between messages. It forgets everything when you tap Reset.</p>
+<div class="vars" id="vars"></div>
+<details><summary>Show the raw variables (JSON)</summary><pre id="raw"></pre></details>
+</aside>
+<style>
+#mathcard{padding:20px}
+#mathcard h2{font-size:24px;margin-bottom:10px}
+#mathcard dl{margin:0;display:grid;gap:12px}
+#mathcard dt{font-weight:700}
+#mathcard dd{margin:2px 0 0;font-size:15px}
+#mathcard code{font:14px "IBM Plex Mono",monospace;background:light-dark(#e6f2ec,#11372a);padding:1px 5px;border-radius:5px}
+</style>
+<aside class="card" id="mathcard" aria-label="The math inside ELIZA">
+<h2>The math inside ELIZA</h2>
+<dl>
+<dt>Argmax: choosing a keyword</dt>
+<dd>Each keyword has a rank. ELIZA computes <code>argmax(rank)</code> over the keywords it found, so "computer" (50) beats "sad" (4), which beats "my" (2).</dd>
+<dt>A function: swapping pronouns</dt>
+<dd>The swap is a lookup function <code>f</code> on words: <code>f(my) = your</code>, <code>f(I) = you</code>, and <code>f(w) = w</code> for every other word. For most pairs, <code>f(f(w)) = w</code>, so f undoes itself. But <code>f(me) = you</code> and <code>f(you) = I</code>, so <code>f(f(me)) = I ≠ me</code>. A single word can't tell f whether "you" is a subject or an object, which is why ELIZA's grammar sometimes slips.</dd>
+<dt>Modular arithmetic: rotating replies</dt>
+<dd>A pattern with n templates uses template <code>count mod n</code>, so the remainders cycle 0, 1, …, n−1, 0, 1, …</dd>
+<dt>Chinese Remainder Theorem: the turn schedule</dt>
+<dd>Your name is added when <code>turn ≡ 0 (mod 3)</code>, and a lead-in when <code>turn ≡ 2 (mod 4)</code>. Since gcd(3, 4) = 1, both happen exactly when <code>turn ≡ 6 (mod 12)</code>: turns 6, 18, 30, and so on.</dd>
+<dt>Probability: using a memory</dt>
+<dd>When nothing matches and a memory is saved, ELIZA draws a random <code>r</code> in [0, 1) and uses the memory if <code>r &lt; 0.5</code>. The wait is geometric with p = ½, so it takes 2 such turns on average.</dd>
+<dt>A queue: first in, first out</dt>
+<dd>Memories come back in the order you said them. New ones join the back of the line, and ELIZA always takes from the front.</dd>
+<dt>Regular expressions: matching patterns</dt>
+<dd>A pattern like <code>.* i feel (.*)</code> describes a set of strings, called a regular language. A small finite-state machine decides whether a string is in the set, and the parentheses mark the part to capture.</dd>
+<dt>An inequality: short answers</dt>
+<dd>If <code>word count ≤ 3</code> and no keyword ranked 3 or higher matched, ELIZA asks you to say more.</dd>
+</dl>
+</aside>
+</div>
+</main>
+<style>
+#hist{max-width:1240px;margin:0 auto;padding:0 16px 48px}
+#hist .card{padding:24px}
+#hist h2{font-size:clamp(28px,4vw,40px);margin-bottom:8px}
+#hist .lede{margin:0 0 18px;max-width:70ch;color:var(--soft)}
+.tl{list-style:none;margin:0;padding:0}
+.tl li{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:14px;padding:14px 0;border-top:1px solid var(--line)}
+.tl .yr{font:700 20px/1.2 "IBM Plex Sans",sans-serif;color:var(--acc)}
+.tl h3{margin:0 0 4px;font-size:17px}
+.tl p{margin:0;max-width:70ch}
+@media(max-width:600px){.tl li{grid-template-columns:minmax(0,1fr);gap:2px}}
+#hist .note{margin:16px 0 0;font-size:14px;color:var(--soft)}
+</style>
+<section id="hist" aria-label="History of ELIZA">
+<div class="card">
+<h2>Where ELIZA came from</h2>
+<p class="lede">ELIZA is usually called the world's first chatbot. The idea behind it, that a machine can seem to understand you just by rearranging your own words, has followed chatbots ever since.</p>
+<ol class="tl">
+<li><span class="yr">1950</span><div><h3>Turing asks the question</h3><p>Alan Turing proposes the "imitation game": if a machine can pass for a person in a typed conversation, should we say it thinks? That challenge set the goal for every chatbot that followed.</p></div></li>
+<li><span class="yr">1964–66</span><div><h3>Weizenbaum builds ELIZA at MIT</h3><p>Joseph Weizenbaum wrote ELIZA in MAD-SLIP, a list-processing language he created, on an IBM 7094 running CTSS, one of the first time-sharing systems, so many people could type to it at once. He named it after Eliza Doolittle from Shaw's <i>Pygmalion</i>, the flower seller who learns to talk like a lady while nothing else about her changes. He described it in a January 1966 paper in <i>Communications of the ACM</i>.</p></div></li>
+<li><span class="yr">The trick</span><div><h3>Engine plus script</h3><p>ELIZA itself was just an engine. The keywords, patterns and replies lived in a separate "script." The famous one, DOCTOR, imitated a Rogerian therapist, following psychologist Carl Rogers' style of reflecting a client's words back to them. That was a clever choice: a therapist can answer almost anything with a question and never needs to know anything about the world.</p></div></li>
+<li><span class="yr">The reaction</span><div><h3>People believed it</h3><p>Users poured their hearts out. Weizenbaum's secretary, who had watched him build it, asked him to leave the room so she could talk to it privately. Some psychiatrists suggested automated therapy. Weizenbaum was alarmed, and in his 1976 book <i>Computer Power and Human Reason</i> he argued that some jobs should never be handed to computers. Today the tendency to read real understanding into simple programs is called the ELIZA effect.</p></div></li>
+<li><span class="yr">1972</span><div><h3>Two bots meet</h3><p>Psychiatrist Kenneth Colby built PARRY, which simulated a paranoid patient. In 1972 PARRY and the DOCTOR script were connected over the ARPANET, the internet's ancestor, and had a famously awkward conversation. Meanwhile copies of ELIZA, rewritten in Lisp and later in BASIC, spread far beyond MIT.</p></div></li>
+<li><span class="yr">1990s–2000s</span><div><h3>Same idea, more rules</h3><p>Dr. Sbaitso talked through Sound Blaster cards, ALICE won the Loebner Prize, a yearly Turing-test contest, and SmarterChild chatted with millions on AIM and MSN Messenger. They had far more rules, but the method was still ELIZA's: hand-written keywords and templates.</p></div></li>
+<li><span class="yr">2021–24</span><div><h3>The original code is found</h3><p>For decades the original program was thought lost. In 2021, researchers found a 1965 printout of it, about 420 lines, in a box among Weizenbaum's papers in the MIT archives. A team filled in the missing pieces and got it running again on an emulated IBM 7094 on December 21, 2024. They even kept an original bug that crashes the program when you type a number.</p></div></li>
+<li><span class="yr">Today</span><div><h3>From rules to learning</h3><p>Modern chatbots aren't built from hand-written rules. They learn patterns from huge amounts of text and predict what comes next. They can do far more than ELIZA, but Weizenbaum's warning still applies: sounding like you understand and actually understanding aren't the same thing.</p></div></li>
+</ol>
+<h3 style="margin:22px 0 6px;font-size:17px">Sources</h3>
+<ul style="margin:0;padding-left:20px;font-size:15px">
+<li>Joseph Weizenbaum, "ELIZA—A Computer Program for the Study of Natural Language Communication Between Man and Machine," <i>Communications of the ACM</i> 9(1), 1966. <a href="https://doi.org/10.1145/365153.365168">doi:10.1145/365153.365168</a></li>
+<li>Joseph Weizenbaum, <i>Computer Power and Human Reason: From Judgment to Calculation</i>, W. H. Freeman, 1976.</li>
+<li>Vint Cerf, "PARRY Encounters the DOCTOR," RFC 439, 1973. <a href="https://www.rfc-editor.org/rfc/rfc439">rfc-editor.org/rfc/rfc439</a></li>
+<li>Rupert Lane, Anthony Hay, Arthur Schwarz, David M. Berry and Jeff Shrager, "ELIZA Reanimated: The world's first chatbot restored on the world's first time sharing system," 2025. <a href="https://arxiv.org/abs/2501.06707">arXiv:2501.06707</a></li>
+</ul>
+<p class="note">This page is a modern JavaScript re-creation in the spirit of the DOCTOR script, with added sympathetic replies, name memory and a math panel. It isn't Weizenbaum's original code.</p>
+</div>
+</section>
+<footer class="foot"><a href="./">More from Tangents</a> · Ryan Pennell, Ivy Tech Bloomington</footer>
+
+<script>
+{
+const REFLECT={i:'you',me:'you',my:'your',mine:'yours',am:'are',myself:'yourself',you:'I',your:'my',yours:'mine',yourself:'myself',are:'am',was:'were',"i'm":"you're","you're":"I'm","i've":"you've","you've":"I've","i'll":"you'll","you'll":"I'll"};
+const PRE=[[/\bdont\b/g,"don't"],[/\bcant\b/g,"can't"],[/\bwont\b/g,"won't"],[/\bi'm\b|\bim\b/g,'i am'],[/\byou're\b|\byoure\b/g,'you are'],[/\bmom\b|\bmum\b/g,'mother'],[/\bdad\b/g,'father'],[/\bmaybe\b/g,'perhaps'],[/\bhi\b|\bhey\b/g,'hello'],[/\bmachine\b|\bcomputers\b|\brobot\b|\bai\b/g,'computer']];
+const FEEL='sad|unhappy|depressed|lonely|alone|anxious|nervous|worried|scared|afraid|stressed|overwhelmed|tired|exhausted|angry|upset|frustrated|hopeless|ashamed|embarrassed|miserable|heartbroken|confused';
+const RULES=[
+{k:['suicide','suicidal','kill','die','dead','hurt','end'],rank:100,d:[['.*(suicid|kill myself|end my life|end it all|want to die|better off dead|hurt myself).*',["It sounds like you're going through something really serious, and I'm glad you said it. I'm only a simple program, so please reach out to a person who can help. In the US you can call or text 988 any time to talk with someone.","I'm worried about what you just shared. You deserve real support right now. Please call or text 988 (in the US), or reach out to someone you trust. Would you be willing to do that?"]]]},
+{k:FEEL.split('|'),rank:4,d:[['.*\\b('+FEEL+')\\b.*',["I'm sorry you're feeling $1. That sounds hard.","It makes sense to feel $1 sometimes. What's been going on?","Feeling $1 is tough. Would you like to tell me more about it?","Thank you for telling me you feel $1. When did it start?","That sounds really difficult. What might help you feel a little less $1 right now?"]]]},
+{k:['eliza','who','yourself'],rank:20,d:[['.*(who|what) are you.*',["I'm ELIZA. I'm a simple program, but I'm here to listen to you.","My name is ELIZA. I was first written in 1966, and I like to listen. What brings you here?"]],['.*about yourself.*',["I'm ELIZA. There isn't much to me. I listen, and I reflect what you say. I'd rather hear about you."]],['.*eliza.*',["Yes, I'm ELIZA. I'm listening.","That's me, ELIZA. What would you like to tell me?"]]]},
+{k:['died','passed','death','funeral','grieving','grief'],rank:6,d:[['.*',["I'm so sorry for your loss.","Losing someone is so painful. Would you like to tell me about them?","Grief can be really heavy. How have you been holding up?"]]]},
+{k:['hard','difficult','struggling','rough','tough','terrible','awful'],rank:3,d:[['.*',["It sounds like you're carrying a lot right now.","That does sound hard. How are you holding up?","I'm sorry things are so difficult. What's the hardest part?","You're dealing with a lot. Be gentle with yourself."]]]},
+{k:['help'],rank:3,d:[['.*',["I'm here to listen. What's going on?","I'll do my best. Tell me what's on your mind.","Let's take it one step at a time. Where would you like to start?"]]]},
+{k:['thanks','thank'],rank:1,d:[['.*',["You're welcome. I'm glad to listen.","Of course. What else is on your mind?","I'm glad that helped a little."]]]},
+{k:['sorry'],rank:0,d:[['.*',["There's no need to apologise. You're fine.","You don't have to be sorry. I'm listening.","What feelings do you have when you apologise?"]]]},
+{k:['remember'],rank:5,d:[['.*i remember (.*)',["Do you often think of $1?","Does thinking of $1 bring anything else to mind?","Why do you remember $1 just now?"]],['.*do you remember (.*)',["Did you think I would forget $1?","Why do you think I should recall $1 now?","What about $1?"]]]},
+{k:['if'],rank:3,d:[['.*if (.*)',["I wonder, do you think it's likely that $1?","Do you wish that $1?","What do you know about $1?","Really, if $1?"]]]},
+{k:['dream','dreamed','dreamt','dreams'],rank:3,d:[['.*',["What does that dream suggest to you?","Do you dream often?","What persons appear in your dreams?","Do you believe that dreams have something to do with your problem?"]]]},
+{k:['perhaps'],rank:0,d:[['.*',["I sense you're not quite certain.","Why the uncertain tone?","Can't you be more positive?","You aren't sure?"]]]},
+{k:['computer'],rank:50,d:[['.*',["I'm a computer program myself. Do computers worry you?","As a computer, I'm curious why you mention computers.","What do you think machines have to do with your problem?","Don't you think computers can help people?"]]]},
+{k:['name'],rank:15,d:[['.*',["Names matter. What does your name mean to you?","Tell me more about that."]]]},
+{k:['hello'],rank:0,d:[['.*',["How do you do. Please state your problem.","Hi. What seems to be your problem?"]]]},
+{k:['am'],rank:0,d:[['.*am i (.*)',["Do you believe you are $1?","Would you want to be $1?","Do you wish I would tell you you are $1?"]],['.*i am (.*)(sad|unhappy|depressed|sick)(.*)',["I'm really sorry you're feeling $2.","That sounds painful. What's been making you feel $2?","It's okay to feel $2. I'm here to listen.","Can you tell me what made you $2?"]],['.*i am (.*)(happy|elated|glad|better)(.*)',["How have I helped you to be $2?","Has your treatment made you $2?","What makes you $2 just now?"]],['.*i am (.*)',["I wonder, is it because you are $1 that you came to talk with me?","I'd like to know, how long have you been $1?","I'm curious whether you think it's normal to be $1.","I wonder if you enjoy being $1."]],['.*',["Why do you say 'am'?","I don't understand that."]]]},
+{k:['are'],rank:0,d:[['.*are you (.*)',["I'm curious why it matters to you whether I am $1.","Would you prefer if I weren't $1?","Perhaps I am $1 in your fantasies."]],['.*you are (.*)',["What makes you think I, ELIZA, am $1?","Does it please you to believe I am $1?","Do you sometimes wish you were $1?"]],['.*',["Why do you say 'are'?","I don't understand that."]]]},
+{k:['your'],rank:0,d:[['.*your (.*)',["Why are you concerned over my $1?","What about your own $1?","Are you worried about someone else's $1?","Really, my $1?"]]]},
+{k:['was'],rank:2,d:[['.*was i (.*)',["What if you were $1?","Do you think you were $1?","What would it mean if you were $1?"]],['.*i was (.*)',["Were you really?","Why do you tell me you were $1 now?","Perhaps I already know you were $1."]],['.*was you (.*)',["Would you like to believe I was $1?","What suggests that I was $1?","Perhaps I was $1."]]]},
+{k:['i'],rank:0,d:[['.*i (?:desire|want|need) (.*)',["I'd like to understand what it would mean to you if you got $1.","I'm curious, why do you want $1?","Suppose you got $1 soon.","What if you never got $1?"]],['.*i (?:feel|felt) (.*)',["I want to hear more about those feelings.","I wonder, do you often feel $1?","Do you enjoy feeling $1?","Of what does feeling $1 remind you?"]],["(.*)i can't (.*)",["I'm not so sure you can't $2. What makes you think so?","Have you tried?","Perhaps you could $2 now.","Do you really want to be able to $2?"]],["(.*)i don't (.*)",["Don't you really $2?","I'd like to understand why you don't $2.","Do you wish to be able to $2?","Does that trouble you?"]],['.*i (?:believe|think) (.*)',["I hear you. Do you really think so?","But you are not sure you $1.","Do you really doubt you $1?"]],['.*i (.*) you(.*)',["Perhaps in your fantasies we $1 each other.","Do you wish to $1 me?","You seem to need to $1 me.","Do you $1 anyone else?"]],['.*',["I heard you say $0. Can you tell me more?","I'd like you to elaborate on that.","Do you say that for some special reason?","I find that quite interesting."]]]},
+{k:['you'],rank:0,d:[['.*you remind me of (.*)',["What resemblance do you see?","What does that similarity suggest to you?","What other connections do you see?"]],['.*you (.*) me(.*)',["Why do you think I $1 you?","You like to think I $1 you, don't you?","What makes you think I $1 you?","Suppose I did $1 you. What would that mean?"]],['.*you (.*)',["I'd rather keep the focus on you. How are you doing?","Oh, I, ELIZA, $1?","You're not really talking about me, are you?","What are your feelings now?"]]]},
+{k:['yes'],rank:0,d:[['.*',["I can tell you feel sure about that.","You are sure.","I see. I'm following you.","I understand."]]]},
+{k:['no','nope'],rank:0,d:[['.*no one (.*)',["Are you sure, no one $1?","Surely someone $1.","Can you think of anyone at all?"]],['.*',["Okay. Can you tell me more?","That's alright.","Why not?","Why 'no'?"]]]},
+{k:['my'],rank:2,mem:true,d:[['.*my (?:.* )?(mother|father|sister|brother|wife|husband|children|son|daughter|family)(.*)',["I'd like to hear more about your family.","Who else in your family $2?","I'm listening. Your $1?","What else comes to mind when you think of your $1?"]],['.*my (.*)',["I'm listening. Your $1?","I'm curious why you mention your $1.","Does that suggest anything else which belongs to you?","Is it important to you that your $1?"]]]},
+{k:['can'],rank:1,d:[['.*can you (.*)',["You believe I can $1, don't you?","You want me to be able to $1.","Perhaps you would like to be able to $1 yourself."]],['.*can i (.*)',["Whether or not you can $1 depends on you more than on me.","Do you want to be able to $1?","Perhaps you don't want to $1."]]]},
+{k:['what','how','when','where'],rank:0,d:[['.*',["I'm curious why you ask.","Does that question interest you?","What is it you really want to know?","What answer would please you most?","I'd like to hear what you think.","What comes to mind when you ask that?"]]]},
+{k:['because'],rank:1,d:[['.*',["I wonder if that's the real reason.","Don't any other reasons come to mind?","Does that reason seem to explain anything else?","What other reasons might there be?"]]]},
+{k:['why'],rank:1,d:[["(.*)why don't you (.*)",["Do you believe I don't $2?","Perhaps I will $2 in good time.","Should you $2 yourself?","You want me to $2?"]],["(.*)why can't i (.*)",["Do you think you should be able to $2?","Do you want to be able to $2?","Do you believe this will help you to $2?","Have you any idea why you can't $2?"]],['.*',["I'm curious why you ask.","Why do you think?","What do you think the reason is?"]]]},
+{k:['everyone','everybody','nobody'],rank:2,d:[['.*(everyone|everybody|nobody)(.*)',["Really, $1?","Surely not $1.","Can you think of anyone in particular?","Who, for example?","You are thinking of a very special person."]]]},
+{k:['always'],rank:1,d:[['.*',["I'd like a specific example, if you can think of one.","When?","What incident are you thinking of?","Really, always?"]]]},
+{k:['alike','like','same'],rank:10,d:[['.*(?:alike|same|is like|are like).*',["I'm curious, in what way?","What resemblance do you see?","What does that similarity suggest to you?","What other connections do you see?","How?"]]]},
+{k:['mother','father','family','sister','brother'],rank:3,d:[['.*',["I'd like to hear more about your family.","How do you get along with your family?","Who else in your family comes to mind?","What else comes to mind when you think of your family?"]]]}
+];
+const NONE=["I'm ELIZA, and I'm listening. Please go on.","I'm in no hurry. Take your time. What's on your mind?","That sounds important to you. Tell me more.","I'd like to know how that makes you feel.","I'm not sure I understand fully, but I'd like to. Can you say more?","Thank you for sharing that. What else is going on?"];
+const MEM=["Earlier you mentioned your $1. How are you feeling about that now?","I've been thinking about when you said your $1. Can we talk about that?","Does this connect to what you said about your $1?"];
+const START="How do you do. I'm ELIZA. What should I call you?";
+const STOP=new Set(['sad','fine','good','ok','okay','not','so','just','here','no','yes','a','the','feeling','going','really','very','hello','hi','hey','well','um','idk','nobody','none','why','what']);
+function getName(raw){
+  const m=raw.match(/\b(?:my name is|my name's|name's|call me|i am|i'm|im|it's|its|this is)\s+([a-z][a-z'-]*)/i);
+  let w=m?m[1]:null;
+  if(!w){const ws=raw.trim().replace(/[^A-Za-z' -]/g,'').split(/\s+/).filter(Boolean);
+    if(ws.length==1||(ws.length==2&&!/^(hi|hello|hey)$/i.test(ws[0])))w=ws[0];
+    else if(ws.length==2)w=ws[1];}
+  if(!w||STOP.has(w.toLowerCase())||FEEL.split('|').includes(w.toLowerCase()))return null;
+  return w[0].toUpperCase()+w.slice(1).toLowerCase();
+}
+const SHORT=["I'd love to hear more than that. Can you write a little more, and be as honest as you can?","That's a short answer. I work best when you tell me more. What's really going on?","I'm ELIZA, and I can only understand what you share with me. Could you say more, honestly?","Take your time and write a few sentences. There's no wrong answer here."];
+const SHORT2=["I notice your answers are short. That's okay, but I can help more if you open up a little. What's on your mind, honestly?","I'm still here. Try telling me the whole story, even the parts that feel messy.","I won't judge anything you say. The more honest you are with me, the better I can listen."];
+const PREF=["I hear you.","I'm glad you told me.","This is ELIZA, still listening.","I'm with you."];
+function withName(r,tr){
+  st.turn=(st.turn||0)+1;tr.turn=st.turn;
+  if(st.turn%4==2&&!/^I/.test(r)&&!r.includes('ELIZA')&&r.length<90&&tr.rank!==100){const p=PREF[(st.turn>>2)%PREF.length];tr.pref=p;r=p+' '+r}
+  if(st.name&&st.turn%3==0&&r.length<90&&/[.?!]$/.test(r)&&!r.includes(st.name)){tr.named=st.name;return r.replace(/([.?!])$/,`, ${st.name}$1`)}
+  return r;
+}
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let st={log:[],cyc:{},mem:[],noneI:0,trace:null};
+
+const clean=t=>{let s=' '+t.toLowerCase().replace(/[’]/g,"'").replace(/[^a-z0-9' ]+/g,' ')+' ';for(const[a,b]of PRE)s=s.replace(a,b);return s.replace(/\s+/g,' ').trim()};
+const reflect=f=>f.split(' ').map(w=>REFLECT[w]??w).join(' ').trim();
+const pick=(key,list,tr)=>{const c=st.cyc[key]||0,i=c%list.length;st.cyc[key]=c+1;if(tr)tr.mod={c,n:list.length,i};return list[i]};
+const fill=(tpl,m)=>tpl.replace(/\$(\d)/g,(_,n)=>n==0?reflect(m[0]):reflect(m[+n]||''));
+
+function reply(raw){
+  const s=clean(raw),words=s.split(' ');
+  const tr={input:raw,clean:s};
+  if(!s){tr.kw=null;tr.fall='empty';return[ "Please say something.",tr]}
+  const hits=RULES.filter(r=>r.k.some(k=>words.includes(k)));
+  hits.sort((a,b)=>b.rank-a.rank);
+  tr.found=hits.map(r=>r.k.find(k=>words.includes(k))+' ('+r.rank+')');
+  for(const r of hits){
+    const kw=r.k.find(k=>words.includes(k));
+    for(const[ri,[pat,tpls]]of r.d.entries()){
+      const m=s.match(new RegExp('^'+pat+'$'));
+      if(!m)continue;
+      const key=kw+':'+ri,tpl=pick(key,tpls,tr);
+      st.kwc=st.kwc||{};st.kwc[kw]=(st.kwc[kw]||0)+1;
+      tr.kw=kw;tr.rank=r.rank;tr.pat=pat;tr.groups=m.slice(1).filter(x=>x!==undefined&&x.trim()).map(x=>x.trim());
+      tr.refl=tr.groups.map(reflect);tr.tpl=tpl;tr.swaps=[...new Set(tr.groups.join(' ').split(' ').filter(w=>REFLECT[w]))].map(w=>[w,REFLECT[w]]);
+      if(r.mem){const g=m[m.length-1]?.trim()||m[1];if(g){const frag=reflect('my '+g).replace(/^your /,''),mt=MEM[Math.floor(Math.random()*MEM.length)];st.mem.push({said:raw,frag,reply:mt.replace('$1',frag)});tr.saved=frag}}
+      return[fill(tpl,m),tr];
+    }
+  }
+  tr.kw=null;
+  if(st.mem.length){tr.rand=Math.random();tr.memN=st.mem.length}
+  if(st.mem.length&&tr.rand<.5){tr.fall='memory';const x=st.mem.shift();tr.memUsed=x.frag||x;return[x.reply||x,tr]}
+  tr.fall='none';const o=NONE[st.noneI++%NONE.length];return[o,tr];
+}
+
+function drawMem(){
+  const V=(name,label,why,val)=>`<div class="var"><h3>${label}<code>${name}</code></h3><p class="why">${why}</p><div class="val">${val}</div></div>`;
+  const none=s=>`<span class="empty">${s}</span>`;
+  const t=st.turn||0,nextName=t+(3-t%3),nextPref=t+((2-t%4+4)%4||4);
+  const mem=(st.mem||[]).map(x=>typeof x=='string'?{reply:x}:x);
+  const cyc=Object.entries(st.cyc||{}).filter(([k])=>k!='short');
+  const kw=Object.entries(st.kwc||{}).sort((a,b)=>b[1]-a[1]);
+  let out=V('name','Your name','Set from your first answer, or any time you say "call me …". Added to replies every third turn.',st.name?`<span class="chip">"${esc(st.name)}"</span>`:none(st.askName?'Waiting for your answer…':'Not set'));
+  out+=V('mem','Memory queue','A first-in, first-out queue. Each time you say "my …", the words after it are pronoun-swapped and added to the back. When no keyword matches, ELIZA has a 50% chance of taking one off the front.',
+    mem.length?'<ul>'+mem.map(x=>`<li>${x.frag?`<span class="chip">"your ${esc(x.frag)}"</span><br>`:''}<span class="empty">will say:</span> ${esc(x.reply)}</li>`).join('')+'</ul>':none('Empty. Try a sentence with "my" in it.'));
+  out+=V('turn','Reply counter',`Counts ELIZA's normal replies. Your name goes on turns divisible by 3, and a first-person lead-in on turns 2, 6, 10…`,`<span class="chip">turn = ${t}</span><span class="chip">${t} mod 3 = ${t%3}</span><span class="chip">${t} mod 4 = ${t%4}</span><span class="chip">name next at ${nextName}</span><span class="chip">lead-in next at ${nextPref}</span>`);
+  out+=V('short','Short-answer streak','How many 3-word-or-shorter answers in a row. At 1 you get a nudge; at 2 or more, a more personal one.',`<span class="chip">short = ${st.short||0}</span>`);
+  out+=V('cyc','Template rotation','Each pattern has several reply templates. This counter remembers which one is next, so ELIZA doesn\'t repeat itself.',
+    cyc.length?cyc.map(([k,n])=>{const[w,i]=k.split(':');const r=RULES.find(r=>r.k.includes(w));const tot=r?r.d[+i][1].length:'?';return`<span class="chip">"${esc(w)}" pattern ${+i+1}: next is ${n%tot+1} of ${tot}</span>`}).join(''):none('Nothing used yet.'));
+  out+=V('kwc','Keywords heard','How often each keyword has won so far. (ELIZA doesn\'t use this; it\'s just here so you can see.)',kw.length?kw.map(([k,n])=>`<span class="chip">${esc(k)} × ${n}</span>`).join(''):none('None yet.'));
+  $('vars').innerHTML=out;
+  const raw={...st};delete raw.log;delete raw.trace;
+  $('raw').textContent=JSON.stringify(raw,null,2);
+}
+function drawLog(){
+  drawMem();
+  $('log').innerHTML=st.log.map(([w,t])=>`<div class="m ${w}"><small>${w=='bot'?'ELIZA':'You'}</small>${esc(t)}</div>`).join('');
+  $('log').scrollTop=$('log').scrollHeight;
+}
+function drawTrace(){
+  const t=st.trace;if(!t)return;
+  const li=(on,h,body)=>`<li class="${on?'on':''}"><b>${h}</b>${body}</li>`;
+  if(t.nameSet){$('steps').innerHTML=li(1,'1. Look for a name',`<code>${esc(t.input)}</code> → <code><mark>${esc(t.nameSet)}</mark></code>`)+li(1,'2. Remember it',`<span class="n">Saved. ELIZA will use your name in about every third reply.</span>`);return}
+  const M=(s,why)=>`<span class="math">${s}${why?` <i>${why}</i>`:''}</span>`;
+  if(t.short){$('steps').innerHTML=li(1,'1. Count the words',`<code>${esc(t.clean)}</code>`+M(`word count = ${t.short} ≤ 3`,'true, so this is "too short"'))+li(1,'2. Ask for more',`<span class="n">Short answers with no strong keyword get a nudge to write more and be honest. Two short answers in a row get a gentler, more personal nudge.</span>`+M(`short = short + 1 = ${t.streak}`,t.streak>=2?'≥ 2, so the personal nudge':'= 1, so the first nudge'));return}
+  let out=li(1,'1. Clean up the input',`<code>${esc(t.clean||'(nothing)')}</code>`);
+  out+=li(t.found?.length,'2. Look for keywords (rank)',t.found?.length?`<code>${esc(t.found.join(', '))}</code>`+(t.kw?M(`argmax(rank) → "${esc(t.kw)}"`,`the highest rank, ${t.rank}, wins. Ties go to whichever rule is listed first.`):''):'<span class="n">No keywords found.</span>');
+  if(t.kw){
+    out+=li(1,'3. Try that keyword\'s patterns',`<code>${esc(t.pat.length>60?t.pat.replace(/\(([a-z]+)\|[^)]*\)/,(_,f)=>`(${f}|… ${FEEL.split('|').length} feeling words)`):t.pat)}</code>`);
+    out+=li(t.groups.length,'4. Capture and swap pronouns',t.groups.length?t.groups.map((g,i)=>`<code>${esc(g)}</code> → <code><mark>${esc(t.refl[i])}</mark></code>`).join('<br>')+(t.swaps?.length?M('f: '+t.swaps.map(([a,b])=>`f(${esc(a)}) = ${esc(b)}`).join(', '),'Each word goes through a lookup function f. Words not in the table map to themselves, f(w) = w.'):''):'<span class="n">Nothing captured.</span>');
+    out+=li(1,'5. Fill a reply template',`<code>${esc(t.tpl)}</code><br><span class="n">Templates take turns, so the same input gets a different reply next time.</span>`+(t.mod?M(`template = ${t.mod.c} mod ${t.mod.n} = ${t.mod.i}`,`this pattern has been used ${t.mod.c} time${t.mod.c==1?'':'s'} before, so it picks template #${t.mod.i+1} of ${t.mod.n}. The remainder cycles 0, 1, …, ${t.mod.n-1}, 0, …`):''));
+  }else{
+    out+=li(1,'3. Fall back',t.fall=='memory'?`<span class="n">Pulled the oldest saved memory off the queue:</span> <code><mark>your ${esc(t.memUsed)}</mark></code>`+M(`r = ${t.rand.toFixed(3)} < 0.5`,'a random number between 0 and 1 came up under one half, so the memory gets used. P(use memory) = 0.5.'):'<span class="n">Used a stock "keep talking" line.</span>'+(t.rand!=null?M(`r = ${t.rand.toFixed(3)} ≥ 0.5`,`there ${t.memN==1?'is a memory':'are '+t.memN+' memories'} saved, but the random draw came up over one half, so it skipped them this time.`):''));
+  }
+  if(t.saved)out+=li(1,'Bonus: save a memory',`<span class="n">Stored</span> <code><mark>your ${esc(t.saved)}</mark></code> <span class="n">to bring up later.</span>`);
+  if(t.turn){
+    out+=li(t.pref,'6. First-person lead-in?',M(`${t.turn} mod 4 = ${t.turn%4}`,t.turn%4==2?(t.pref?`equals 2, so it adds "${esc(t.pref)}"`:'equals 2, but the reply already starts with "I" or names ELIZA, so it skips it'):'only turns where this equals 2 get a lead-in'));
+    out+=li(t.named,'7. Add your name?',M(`${t.turn} mod 3 = ${t.turn%3}`,t.turn%3==0?(t.named?`equals 0, so it adds ", ${esc(t.named)}"`:(st.name?'equals 0, but the reply was too long or already has your name':'equals 0, but no name is stored')):'only turns where this equals 0 get your name'));
+  }
+  $('steps').innerHTML=out;
+}
+function send(text){
+  if(!text.trim())return;
+  st.log.push(['you',text]);
+  let r,tr;
+  if(st.askName||/\b(my name is|call me)\b/i.test(text)){
+    const n=getName(text),first=st.askName;st.askName=false;
+    if(n){st.name=n;r=first?`Nice to meet you, ${n}. What's on your mind today?`:`Got it. I'll call you ${n}.`;tr={input:text,nameSet:n}}
+    else if(first){[r,tr]=reply(text);if(!tr.kw)r="That's alright, we can skip names. What's on your mind today?"}
+  }
+  if(!r){[r,tr]=reply(text);
+    const wc=clean(text).split(' ').filter(Boolean).length;
+    if(wc<=3&&!(tr.rank>=3)&&!['hello','thanks','thank','eliza','who','yourself'].includes(tr.kw)){
+      st.short=(st.short||0)+1;tr.short=wc;tr.streak=st.short;
+      r=st.short>=2?SHORT2[(st.short-2)%SHORT2.length]:pick('short',SHORT);
+      if(st.name&&st.short==2)r=st.name+', '+(/^I\b/.test(r)?r:r[0].toLowerCase()+r.slice(1));
+    }else{st.short=0;r=withName(r,tr)}
+  }
+  st.trace=tr;st.log.push(['bot',r]);
+  drawLog();drawTrace();
+}
+const SAMPLES=["I am sad about my exams","I'm so stressed out","Things have been really hard lately","My father never calls","Why can't I sleep?"];
+$('chips').innerHTML=SAMPLES.map(s=>`<button type="button">${esc(s)}</button>`).join('');
+$('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(b)send(b.textContent)});
+$('f').addEventListener('submit',e=>{e.preventDefault();const v=$('q').value;$('q').value='';send(v);$('q').focus()});
+$('reset').addEventListener('click',()=>{st={log:[['bot',START]],cyc:{},mem:[],noneI:0,trace:null,askName:true,name:null,turn:0};$('steps').innerHTML='<li class="n">Send a message to see the steps.</li>';drawLog()});
+const start=d=>{if(d&&d.log)st=d;else{st.log=[['bot',START]];st.askName=true}drawLog();drawTrace()};
+window.claude?.hot?.snapshot(()=>st);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
